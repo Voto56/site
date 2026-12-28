@@ -167,8 +167,8 @@ function virarSelect(id) {
   return s;
 }
 
-const selEstado = virarSelect("estado");
-const selCidade = virarSelect("cidade");
+const selEstado = document.getElementById("uf");
+const selCidade = virarSelect("municipio");
 
 selEstado.innerHTML = '<option value="">Estado</option>' +
   UFS.map(uf => `<option value="${uf}">${uf}</option>`).join("");
