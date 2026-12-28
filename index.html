@@ -154,5 +154,41 @@
   carregarAvisos();
   setInterval(carregarAvisos, 30000);
 </script>
+   <script>
+const UFS = ["AC","AL","AP","AM","BA","CE","DF","ES","GO","MA","MT","MS","MG","PA","PB","PR","PE","PI","RJ","RN","RS","RO","RR","SC","SP","SE","TO"];
+
+function virarSelect(id) {
+  const el = document.getElementById(id);
+  const s = document.createElement("select");
+  s.id = id;
+  s.className = el.className;
+  s.required = true;
+  el.replaceWith(s);
+  return s;
+}
+
+const selEstado = virarSelect("estado");
+const selCidade = virarSelect("cidade");
+
+selEstado.innerHTML = '<option value="">Estado</option>' +
+  UFS.map(uf => `<option value="${uf}">${uf}</option>`).join("");
+
+selCidade.innerHTML = '<option value="">Escolha o estado primeiro</option>';
+selCidade.disabled = true;
+
+selEstado.addEventListener("change", async () => {
+  const uf = selEstado.value;
+  selCidade.innerHTML = '<option value="">Carregando cidades...</option>';
+  selCidade.disabled = true;
+  if (!uf) return;
+
+  const r = await fetch(`https://servicodados.ibge.gov.br/api/v1/localidades/estados/${uf}/municipios?orderBy=nome`);
+  const cidades = await r.json();
+
+  selCidade.innerHTML = '<option value="">Cidade</option>' +
+    cidades.map(c => `<option value="${c.nome}">${c.nome}</option>`).join("");
+  selCidade.disabled = false;
+});
+</script>
 </body>
 </html>
