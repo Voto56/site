@@ -86,9 +86,9 @@
   // ===== TROCAR AQUI QUANDO O CHIP NOVO CHEGAR =====
   const WHATS_EQUIPE = "5541999999999";
 
-  const supabase = window.supabase.createClient(
-    "https://hshfeyyqjbfkcfmewqtx.supabase.co",
-    "sb_publishable_7X9zQ2mK4vN8pL3rT6wY1sA5bC0dE"
+   const sb = window.supabase.createClient(
+    "https://kyhkhupsyoxxnzwqqhad.supabase.co",
+    "sb_publishable_o2bEI_71MI5SWDoGZIQYvg_E_vORb0P"
   );
 
   const titulo = document.getElementById("titulo");
@@ -119,7 +119,7 @@
       celular: celular.value.replace(/\D/g, "")
     };
 
-    const { error } = await supabase.from("apoiadores").insert(dados);
+    const { error } = await sb.from("apoiadores").insert(dados);
     if (error) {
       msg.textContent = "Deu erro ao enviar. Tenta de novo.";
       btn.disabled = false; btn.textContent = "Quero apoiar agora";
@@ -138,7 +138,7 @@
   const badge = document.getElementById("badge");
   let avisos = [];
   async function carregarAvisos() {
-    const { data } = await supabase.from("avisos").select("*").order("criado_em", { ascending: false }).limit(5);
+    const { data } = await sb.from("avisos").select("*").order("criado_em", { ascending: false }).limit(5);
     avisos = data || [];
     const lidos = JSON.parse(localStorage.getItem("avisos_lidos") || "[]");
     const novos = avisos.filter(a => !lidos.includes(a.id)).length;
