@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painel VOTO56</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+body{font-family:Arial,sans-serif;background:#f4f6f4;margin:0;padding:16px;color:#122}
+h1{color:#0a7a2f}.card{background:#fff;border-radius:14px;padding:16px;margin:14px 0;box-shadow:0 2px 8px #0002}
+input,select,textarea,button{width:100%;padding:12px;margin:6px 0;border-radius:10px;border:1px solid #ccc;font-size:16px;box-sizing:border-box}
+button{background:#0a7a2f;color:#fff;border:0;font-weight:bold;cursor:pointer}
+button.apagar{background:#c0392b;width:auto;padding:8px 14px}button.cinza{background:#555}
+.item{border-bottom:1px solid #eee;padding:10px 0}small{color:#666}
+</style>
+</head>
+<body>
+<h1>VOTO56 Painel</h1>
+<div class="card" id="loginBox">
+<h2>Entrar</h2>
+<input id="email" type="email" value="voto56conta@gmail.com">
+<input id="senha" type="password" placeholder="Sua senha do painel">
+<button onclick="entrar()">Entrar</button><p id="erro"></p>
+</div>
+
+<div id="painel" style="display:none">
+<button class="cinza" onclick="sair()">Sair</button>
+
+<div class="card">
+<h2>Adicionar apoiador</h2>
+<input id="a_nome" placeholder="Nome completo">
+<input id="a_celular" placeholder="Celular / WhatsApp">
+<input id="a_email" placeholder="E-mail">
+<input id="a_uf" placeholder="UF onde vota, ex: PR">
+<input id="a_municipio" placeholder="Município onde vota, ex: Curitiba">
+<select id="a_papel">
+<option value="apoiador">Apoiador</option>
+<option value="coordenador_municipio">Coordenador de município</option>
+<option value="coordenador_estado">Coordenador de estado</option>
+<option value="coordenador_nacional">Coordenador nacional</option>
+<option value="admin">Administrador</option>
+</select>
+<input id="a_poder_uf" placeholder="Poder vale em qual UF? ex: PR">
+<input id="a_poder_municipio" placeholder="Poder vale em qual município? Vazio = todos">
+<label><input type="checkbox" id="a_mural" style="width:auto"> Aparece no mural</label>
+<button onclick="addApoiador()">Adicionar pessoa</button>
+</div>
+
+<div class="card"><h2>Apoiadores</h2><div id="listaApoiadores"></div></div>
+
+<div class="card">
+<h2>Criar estado</h2>
+<input id="e_uf" placeholder="UF, ex: PR">
+<input id="e_nome" placeholder="Nome, ex: Paraná">
+<button onclick="addEstado()">Criar estado</button>
+<div id="listaEstados"></div>
+</div>
+
+<div class="card">
+<h2>Criar município</h2>
+<input id="m_uf" placeholder="UF, ex: PR">
+<input id="m_nome" placeholder="Município, ex: Curitiba">
+<button onclick="addMunicipio()">Criar município</button>
+<div id="listaMunicipios"></div>
+</div>
+
+<div class="card">
+<h2>Enviar notificação no app</h2>
+<input id="n_titulo" placeholder="Título do aviso">
+<textarea id="n_msg" placeholder="Mensagem"></textarea>
+<input id="n_uf" placeholder="Só pra qual UF? Vazio = todos">
+<input id="n_municipio" placeholder="Só pra qual município? Vazio = todos">
+<input id="n_link" placeholder="Link do botão, opcional">
+<input id="n_botao" placeholder="Texto do botão, opcional">
+<label><input type="checkbox" id="n_fixada" style="width:auto"> Fixar no topo</label>
+<button onclick="addNotificacao()">Publicar aviso</button>
+<div id="listaNotificacoes"></div>
+</div>
+</div>
+
+<script>
+const sb=supabase.createClient("https://kyhkhupsyoxxnzwqqhad.supabase.co","sb_publishable_o2bEI_71MI5SWDoGZIQYvg_E_vORb0P");
+const $=id=>document.getElementById(id);
+
+async function entrar(){
+ const {error}=await sb.auth.signInWithPassword({email:$("email").value,password:$("senha").value});
+ if(error){$("erro").textContent="Não entrou: "+error.message;return;}
+ mostrar();
+}
+async function sair(){await sb.auth.signOut();location.reload();}
+async function mostrar(){
+ const {data}=await sb.auth.getSession(); if(!data.session)return;
+ $("loginBox").style.display="none";$("painel").style.display="block";carregarTudo();
+}
+function carregarTudo(){apoiadores();estados();municipios();notificacoes();}
+
+async function apoiadores(){
+ const {data,error}=await sb.from("apoiadores").select("*").order("created_at",{ascending:false});
+ $("listaApoiadores").innerHTML=error?error.message:data.map(p=>`
+ <div class="item"><b>${p.nome_completo||"Sem nome"}</b><br>
+ <small>${p.municipio_vota||""} ${p.uf||""} | ${p.celular||""} | ${p.status||""}</small><br>
+ <small>Poder: ${p.papel||"apoiador"} ${p.poder_uf||""} ${p.poder_municipio||"(todos os municípios)"}</small>
+ <select onchange="mudarPapel('${p.id}',this.value)">
+ ${["apoiador","coordenador_municipio","coordenador_estado","coordenador_nacional","admin"].map(r=>`<option value="${r}" ${p.papel===r?"selected":""}>${r}</option>`).join("")}
+ </select>
+ <button class="apagar" onclick="apagar('apoiadores','${p.id}')">Tirar</button></div>`).join("");
+}
+async function addApoiador(){
+ const uf=$("a_uf").value.toUpperCase(), mun=$("a_municipio").value;
+ const {error}=await sb.from("apoiadores").insert({
+  nome_completo:$("a_nome").value, celular:$("a_celular").value, email:$("a_email").value,
+  uf:uf, estado:uf, municipio_vota:mun, municipio:mun,
+  papel:$("a_papel").value, poder_uf:$("a_poder_uf").value.toUpperCase()||null,
+  poder_municipio:$("a_poder_municipio").value||null,
+  aparece_mural:$("a_mural").checked, status:"recebido"
+ });
+ alert(error?error.message:"Pessoa adicionada"); apoiadores();
+}
+async function mudarPapel(id,papel){
+ const {error}=await sb.from("apoiadores").update({papel}).eq("id",id);
+ alert(error?error.message:"Poder atualizado"); apoiadores();
+}
+async function estados(){
+ const {data}=await sb.from("estados").select("*").order("uf");
+ $("listaEstados").innerHTML=(data||[]).map(e=>`<div class="item"><b>${e.uf}</b> ${e.nome}
+ <button class="apagar" onclick="apagar('estados','${e.id}')">Apagar</button></div>`).join("");
+}
+async function addEstado(){
+ const {error}=await sb.from("estados").insert({uf:$("e_uf").value.toUpperCase(),nome:$("e_nome").value});
+ alert(error?error.message:"Estado criado"); estados();
+}
+async function municipios(){
+ const {data}=await sb.from("municipios").select("*").order("uf");
+ $("listaMunicipios").innerHTML=(data||[]).map(m=>`<div class="item"><b>${m.nome}</b> ${m.uf}
+ <button class="apagar" onclick="apagar('municipios','${m.id}')">Apagar</button></div>`).join("");
+}
+async function addMunicipio(){
+ const {error}=await sb.from("municipios").insert({uf:$("m_uf").value.toUpperCase(),nome:$("m_nome").value});
+ alert(error?error.message:"Município criado"); municipios();
+}
+async function notificacoes(){
+ const {data}=await sb.from("notificacoes").select("*").order("id",{ascending:false});
+ $("listaNotificacoes").innerHTML=(data||[]).map(n=>`<div class="item"><b>${n.titulo}</b><br>
+ <small>${n.mensagem} | ${n.municipio||n.uf||"Todos"} | ${n.ativa?"Ativa":"Desligada"}</small><br>
+ <button class="apagar" onclick="apagar('notificacoes','${n.id}')">Apagar aviso</button></div>`).join("");
+}
+async function addNotificacao(){
+ const {error}=await sb.from("notificacoes").insert({
+  titulo:$("n_titulo").value,mensagem:$("n_msg").value,
+  uf:$("n_uf").value.toUpperCase()||null,municipio:$("n_municipio").value||null,
+  link:$("n_link").value||null,texto_botao:$("n_botao").value||null,
+  fixada:$("n_fixada").checked,ativa:true
+ });
+ alert(error?error.message:"Aviso publicado no app"); notificacoes();
+}
+async function apagar(tabela,id){
+ if(!confirm("Tem certeza?"))return;
+ const {error}=await sb.from(tabela).delete().eq("id",id);
+ alert(error?error.message:"Apagado"); carregarTudo();
+}
+mostrar();
+</script>
+</body>
+</html>
