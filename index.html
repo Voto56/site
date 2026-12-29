@@ -505,18 +505,30 @@ async function abrirMenuAvatar() {
     "<button onclick='sair()' style='width:100%;padding:10px;border:none;border-radius:8px;background:#c0392b;color:#fff;cursor:pointer'>Sair</button>";
   document.body.appendChild(menu);
 }
-   async function atualizarTopo() {
+ async function atualizarTopo() {
   const { data } = await sb.auth.getSession();
   if (!data.session) return;
+  const user = data.session.user;
+
+  const { data: perfil } = await sb.from("perfis")
+    .select("nome, papel").eq("user_id", user.id).single();
+
+  const { data: membro } = await sb.from("comissao_membros")
+    .select("id").eq("user_id", user.id).maybeSingle();
+
   const btn = document.querySelector(".entrar");
-  btn.textContent = "CRM";
-  btn.onclick = () => abrirCRM();
-        const av = document.querySelector(".avatar");
+  if ((perfil && perfil.papel === "admin") || membro) {
+    btn.textContent = "CRM";
+    btn.onclick = () => abrirCRM();
+  } else {
+    btn.style.display = "none";
+  }
+
+  const av = document.querySelector(".avatar");
   av.style.cursor = "pointer";
   av.onclick = abrirMenuAvatar;
-  const { data: perfil } = await sb.from("perfis")
-    .select("nome").eq("user_id", data.session.user.id).single();
-  const nome = (perfil && perfil.nome) || data.session.user.email;
+
+  const nome = (perfil && perfil.nome) || user.email;
   document.querySelector(".avatar img").src =
     "https://ui-avatars.com/api/?background=0a7a42&color=fff&name=" + encodeURIComponent(nome);
 }
