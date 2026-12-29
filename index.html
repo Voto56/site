@@ -469,8 +469,22 @@
     document.getElementById("login-erro").textContent = "E-mail ou senha incorretos.";
     return;
   }
+   atualizarTopo();
   abrirCRM();
 }
+   async function atualizarTopo() {
+  const { data } = await sb.auth.getSession();
+  if (!data.session) return;
+  const btn = document.querySelector(".entrar");
+  btn.textContent = "CRM";
+  btn.onclick = () => abrirCRM();
+  const { data: perfil } = await sb.from("perfis")
+    .select("nome").eq("user_id", data.session.user.id).single();
+  const nome = (perfil && perfil.nome) || data.session.user.email;
+  document.querySelector(".avatar img").src =
+    "https://ui-avatars.com/api/?background=0a7a42&color=fff&name=" + encodeURIComponent(nome);
+}
+atualizarTopo();
    async function abrirCRM() {
   const { data: sessao } = await sb.auth.getSession();
   if (!sessao.session) return irPara("entrar");
