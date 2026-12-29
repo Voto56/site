@@ -472,12 +472,48 @@
    atualizarTopo();
   abrirCRM();
 }
+   async function sair() {
+  await sb.auth.signOut();
+  location.reload();
+}
+
+async function abrirMenuAvatar() {
+  const antigo = document.getElementById("menu-avatar");
+  if (antigo) { antigo.remove(); return; }
+
+  const { data } = await sb.auth.getSession();
+  if (!data.session) return;
+  const user = data.session.user;
+
+  const { data: perfil } = await sb.from("perfis")
+    .select("nome, papel").eq("user_id", user.id).single();
+
+  const desde = new Date(user.created_at).toLocaleDateString("pt-BR");
+  const nome = (perfil && perfil.nome) || user.email;
+  const papel = (perfil && perfil.papel) || "apoiador";
+
+  const menu = document.createElement("div");
+  menu.id = "menu-avatar";
+  menu.style.cssText = "position:fixed;top:64px;right:16px;z-index:9999;background:#fff;border:1px solid #ddd;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.15);padding:16px;min-width:230px;font-size:14px";
+  menu.innerHTML =
+    "<strong>" + nome + "</strong>" +
+    "<div style='color:#666;margin-top:4px'>" + user.email + "</div>" +
+    "<hr style='border:none;border-top:1px solid #eee;margin:12px 0'>" +
+    "<div>Apoiador desde: <strong>" + desde + "</strong></div>" +
+    "<div style='margin-top:6px'>Função: <strong>" + papel + "</strong></div>" +
+    "<hr style='border:none;border-top:1px solid #eee;margin:12px 0'>" +
+    "<button onclick='sair()' style='width:100%;padding:10px;border:none;border-radius:8px;background:#c0392b;color:#fff;cursor:pointer'>Sair</button>";
+  document.body.appendChild(menu);
+}
    async function atualizarTopo() {
   const { data } = await sb.auth.getSession();
   if (!data.session) return;
   const btn = document.querySelector(".entrar");
   btn.textContent = "CRM";
   btn.onclick = () => abrirCRM();
+        const av = document.querySelector(".avatar");
+  av.style.cursor = "pointer";
+  av.onclick = abrirMenuAvatar;
   const { data: perfil } = await sb.from("perfis")
     .select("nome").eq("user_id", data.session.user.id).single();
   const nome = (perfil && perfil.nome) || data.session.user.email;
