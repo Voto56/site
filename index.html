@@ -286,6 +286,13 @@
   <h1 class="titulo">Eventos</h1>
   <p class="subtitulo">Em breve: encontros e mutirões na sua cidade.</p>
 </section>
+   <section class="tela" id="tela-entrar">
+  <h2>Entrar</h2>
+  <input id="login-email" type="email" placeholder="Seu e-mail" style="width:100%;padding:14px;margin:8px 0;border-radius:10px;border:1px solid #ccc">
+  <input id="login-senha" type="password" placeholder="Sua senha" style="width:100%;padding:14px;margin:8px 0;border-radius:10px;border:1px solid #ccc">
+  <button class="btn-cta" type="button" onclick="fazerLogin()"><strong>Entrar</strong></button>
+  <p id="login-erro" style="color:red"></p>
+</section>
 <!-- PAINEL NACIONAL -->
 <section class="tela" id="tela-nacional">
   <div class="selo"><i></i>CRM · NACIONAL</div>
@@ -454,6 +461,16 @@
   };
   carregarAvisos();
   setInterval(carregarAvisos, 30000);
+   async function fazerLogin() {
+  const email = document.getElementById("login-email").value;
+  const senha = document.getElementById("login-senha").value;
+  const { error } = await sb.auth.signInWithPassword({ email, password: senha });
+  if (error) {
+    document.getElementById("login-erro").textContent = "E-mail ou senha incorretos.";
+    return;
+  }
+  abrirCRM();
+}
    async function abrirCRM() {
   const { data: sessao } = await sb.auth.getSession();
   if (!sessao.session) return irPara("entrar");
