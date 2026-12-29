@@ -141,7 +141,7 @@
   const badge = document.getElementById("badge");
   let avisos = [];
   async function carregarAvisos() {
-    const { data } = await sb.from("notificacoes").select("*").order("criada_em", { ascending: false }).limit(5);
+    const { data } = await sb.from("notificacoes").select("*").order("criado_em", { ascending: false }).limit(5);
     avisos = data || [];
     const lidos = JSON.parse(localStorage.getItem("avisos_lidos") || "[]");
     const novos = avisos.filter(a => !lidos.includes(a.id)).length;
