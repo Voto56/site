@@ -136,12 +136,12 @@
     setTimeout(() => window.open(`https://wa.me/${WHATS_EQUIPE}?text=${texto}`, "_blank"), 600);
   });
 
-  // Sininho de avisos
+  // Sininho de notificações
   const sino = document.getElementById("sino");
   const badge = document.getElementById("badge");
   let avisos = [];
   async function carregarAvisos() {
-    const { data } = await sb.from("avisos").select("*").order("criado_em", { ascending: false }).limit(5);
+    const { data } = await sb.from("notificacoes").select("*").order("criada_em", { ascending: false }).limit(5);
     avisos = data || [];
     const lidos = JSON.parse(localStorage.getItem("avisos_lidos") || "[]");
     const novos = avisos.filter(a => !lidos.includes(a.id)).length;
@@ -149,8 +149,8 @@
     badge.style.display = novos ? "block" : "none";
   }
   sino.onclick = () => {
-    if (!avisos.length) return alert("Nenhum aviso por enquanto.");
-    alert(avisos.map(a => "📣 " + a.texto).join("\n\n"));
+    if (!avisos.length) return alert("Nenhuma notificação por enquanto.");
+    alert(avisos.map(a => "📣 " + a.titulo + "\n" + a.mensagem).join("\n\n"));
     localStorage.setItem("avisos_lidos", JSON.stringify(avisos.map(a => a.id)));
     badge.style.display = "none";
   };
