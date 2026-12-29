@@ -454,6 +454,48 @@
   };
   carregarAvisos();
   setInterval(carregarAvisos, 30000);
+   async function abrirCRM() {
+  const { data: sessao } = await sb.auth.getSession();
+  if (!sessao.session) return irPara("entrar");
+  const { data: perfil } = await sb.from("perfis")
+    .select("*").eq("user_id", sessao.session.user.id).single();
+  if (!perfil || perfil.nivel === "apoiador") return irPara("perfil");
+  if (perfil.nivel === "nacional" || perfil.nivel === "admin") {
+    irPara("nacional");
+    carregarNacional();
+  }
+}
+
+async function carregarNacional() {
+  const { data: apoios } = await sb.from("apoiadores").select("uf, status");
+  const { data: metas } = await sb.from("metas_cidade").select("uf, meta");
+  const total = apoios.length;
+  const metaNacional = metas.reduce((s, m) => s + m.meta, 0) || META_APOIOS;
+  const pendentes = apoios.filter(a => a.status === "aguardando").length;
+
+  document.getElementById("nac-assinado").textContent = total.toLocaleString("pt-BR") + " assinados";
+  document.getElementById("nac-meta").textContent = "meta " + metaNacional.toLocaleString("pt-BR");
+  document.getElementById("nac-barra").style.width = Math.min(100, total / metaNacional * 100) + "%";
+  document.getElementById("nac-pendentes").textContent = pendentes.toLocaleString("pt-BR") + " aguardando validação no e-Título";
+
+  const porUF = {};
+  apoios.forEach(a => porUF[a.uf] = (porUF[a.uf] || 0) + 1);
+  const metaUF = {};
+  metas.forEach(m => metaUF[m.uf] = (metaUF[m.uf] || 0) + m.meta);
+
+  document.getElementById("nac-estados").innerHTML =
+    '<label style="margin-top:0">Estados</label>' +
+    UFS.map(uf => {
+      const feito = porUF[uf] || 0, meta = metaUF[uf] || 0;
+      const pct = meta ? Math.min(100, feito / meta * 100) : 0;
+      return `<div style="margin-top:16px">
+        <div class="progresso-pe" style="margin:0 2px 6px">
+          <strong>${uf}</strong><span>${feito.toLocaleString("pt-BR")}${meta ? " de " + meta.toLocaleString("pt-BR") : ""}</span>
+        </div>
+        <div class="trilho"><span style="width:${pct}%"></span></div>
+      </div>`;
+    }).join("");
+}
 
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
 </script>
