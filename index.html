@@ -486,11 +486,11 @@ async function abrirMenuAvatar() {
   const user = data.session.user;
 
   const { data: perfil } = await sb.from("perfis")
-    .select("nome, papel").eq("user_id", user.id).single();
+    .select("nome, nivel").eq("user_id", user.id).single();
 
   const desde = new Date(user.created_at).toLocaleDateString("pt-BR");
   const nome = (perfil && perfil.nome) || user.email;
-  const papel = (perfil && perfil.papel) || "apoiador";
+  const nivel = (perfil && perfil.nivel) || "apoiador";
 
   const menu = document.createElement("div");
   menu.id = "menu-avatar";
@@ -500,7 +500,7 @@ async function abrirMenuAvatar() {
     "<div style='color:#666;margin-top:4px'>" + user.email + "</div>" +
     "<hr style='border:none;border-top:1px solid #eee;margin:12px 0'>" +
     "<div>Apoiador desde: <strong>" + desde + "</strong></div>" +
-    "<div style='margin-top:6px'>Função: <strong>" + papel + "</strong></div>" +
+    "<div style='margin-top:6px'>Função: <strong>" + nivel + "</strong></div>" +
     "<hr style='border:none;border-top:1px solid #eee;margin:12px 0'>" +
     "<button onclick='sair()' style='width:100%;padding:10px;border:none;border-radius:8px;background:#c0392b;color:#fff;cursor:pointer'>Sair</button>";
   document.body.appendChild(menu);
@@ -511,13 +511,13 @@ async function abrirMenuAvatar() {
   const user = data.session.user;
 
   const { data: perfil } = await sb.from("perfis")
-    .select("nome, papel").eq("user_id", user.id).single();
+    .select("nome, nivel").eq("user_id", user.id).single();
 
   const { data: membro } = await sb.from("comissao_membros")
     .select("id").eq("user_id", user.id).maybeSingle();
 
   const btn = document.querySelector(".entrar");
-  if ((perfil && perfil.papel === "admin") || membro) {
+  if ((perfil && perfil.nivel === "admin") || membro) {
     btn.textContent = "CRM";
     btn.onclick = () => abrirCRM();
   } else {
