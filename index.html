@@ -201,14 +201,53 @@
 <section class="tela" id="tela-info">
   <div class="selo"><i></i>SIGNIFICADO</div>
   <h1 class="titulo">A palavra VOTO</h1>
-  <p class="subtitulo">Do latim <i>votum</i>: promessa, compromisso assumido diante de todos</p>
+  <p class="subtitulo">Quatro pilares, um só Brasil. Toque em cada um:</p>
   <div class="risco"></div>
-  <p>Não é só apertar um botão na urna. É declarar publicamente em que você acredita.</p>
-  <h3>Nossa história</h3>
-  <p>ESCREVE AQUI A HISTÓRIA</p>
-  <h3>Nossos pilares</h3>
-  <p>ESCREVE AQUI OS PILARES</p>
+  <button type="button" onclick="irPara('voz')" style="display:block;width:100%;text-align:left;background:#fff;border:2px solid #001a8c;border-radius:14px;padding:16px;margin:10px 0;cursor:pointer"><b style="color:#001a8c;font-size:20px">V · VOZ</b><br>Ser ouvido de verdade</button>
+  <button type="button" onclick="irPara('ordem')" style="display:block;width:100%;text-align:left;background:#fff;border:2px solid #0a7a3d;border-radius:14px;padding:16px;margin:10px 0;cursor:pointer"><b style="color:#0a7a3d;font-size:20px">O · ORDEM</b><br>Regra igual pra todos</button>
+  <button type="button" onclick="irPara('trabalho')" style="display:block;width:100%;text-align:left;background:#fff;border:2px solid #c99700;border-radius:14px;padding:16px;margin:10px 0;cursor:pointer"><b style="color:#c99700;font-size:20px">T · TRABALHO</b><br>Quem produz, prospera</button>
+  <button type="button" onclick="irPara('orgulho')" style="display:block;width:100%;text-align:left;background:#fff;border:2px solid #111;border-radius:14px;padding:16px;margin:10px 0;cursor:pointer"><b style="color:#111;font-size:20px">O · ORGULHO</b><br>De sermos brasileiros</button>
   <button type="button" onclick="irPara('inicio')" style="background:none;border:none;color:#8a94a6;font-size:14px;text-decoration:underline;padding:10px;cursor:pointer">← Voltar</button>
+</section>
+
+<!-- VOZ -->
+<section class="tela" id="tela-voz">
+  <div class="selo"><i></i>PILAR 1 DE 4</div>
+  <h1 class="titulo" style="color:#001a8c">VOZ</h1>
+  <p class="subtitulo">Ser ouvido de verdade</p>
+  <div class="risco"></div>
+  <button type="button" onclick="irPara('apoio')" style="display:block;width:100%;background:#0a7a3d;color:#fff;border:none;border-radius:14px;padding:16px;font-size:17px;font-weight:bold;cursor:pointer">Quero ter voz: assinar pelo 56</button>
+  <button type="button" onclick="irPara('info')" style="background:none;border:none;color:#8a94a6;font-size:14px;text-decoration:underline;padding:10px;cursor:pointer">← Voltar aos pilares</button>
+</section>
+
+<!-- ORDEM -->
+<section class="tela" id="tela-ordem">
+  <div class="selo"><i></i>PILAR 2 DE 4</div>
+  <h1 class="titulo" style="color:#0a7a3d">ORDEM</h1>
+  <p class="subtitulo">Regra igual pra todos</p>
+  <div class="risco"></div>
+  <button type="button" onclick="irPara('apoio')" style="display:block;width:100%;background:#0a7a3d;color:#fff;border:none;border-radius:14px;padding:16px;font-size:17px;font-weight:bold;cursor:pointer">Quero ordem: assinar pelo 56</button>
+  <button type="button" onclick="irPara('info')" style="background:none;border:none;color:#8a94a6;font-size:14px;text-decoration:underline;padding:10px;cursor:pointer">← Voltar aos pilares</button>
+</section>
+
+<!-- TRABALHO -->
+<section class="tela" id="tela-trabalho">
+  <div class="selo"><i></i>PILAR 3 DE 4</div>
+  <h1 class="titulo" style="color:#c99700">TRABALHO</h1>
+  <p class="subtitulo">Quem produz, prospera</p>
+  <div class="risco"></div>
+  <button type="button" onclick="irPara('apoio')" style="display:block;width:100%;background:#0a7a3d;color:#fff;border:none;border-radius:14px;padding:16px;font-size:17px;font-weight:bold;cursor:pointer">Quero trabalho: assinar pelo 56</button>
+  <button type="button" onclick="irPara('info')" style="background:none;border:none;color:#8a94a6;font-size:14px;text-decoration:underline;padding:10px;cursor:pointer">← Voltar aos pilares</button>
+</section>
+
+<!-- ORGULHO -->
+<section class="tela" id="tela-orgulho">
+  <div class="selo"><i></i>PILAR 4 DE 4</div>
+  <h1 class="titulo" style="color:#111">ORGULHO</h1>
+  <p class="subtitulo">De sermos brasileiros</p>
+  <div class="risco"></div>
+  <button type="button" onclick="irPara('apoio')" style="display:block;width:100%;background:#0a7a3d;color:#fff;border:none;border-radius:14px;padding:16px;font-size:17px;font-weight:bold;cursor:pointer">Tenho orgulho: assinar pelo 56</button>
+  <button type="button" onclick="irPara('info')" style="background:none;border:none;color:#8a94a6;font-size:14px;text-decoration:underline;padding:10px;cursor:pointer">← Voltar aos pilares</button>
 </section>
 
 <!-- APOIO -->
