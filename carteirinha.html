@@ -6,47 +6,60 @@
 <title>Carteirinha VOTO56</title>
 <style>
 *{box-sizing:border-box;font-family:Arial,sans-serif}
-body{margin:0;min-height:100vh;display:grid;place-items:center;background:#03133d;padding:14px}
-.cartao{position:relative;width:min(94vw,420px);aspect-ratio:9/16;max-height:94vh;border-radius:28px;overflow:hidden;color:#fff;padding:22px;background:radial-gradient(circle at 80% 10%,#2f6bff55,transparent 35%),linear-gradient(160deg,#061b5c,#0a2f8f 55%,#04123d);border:2px solid #d4af37;box-shadow:0 25px 60px #000a}
-.cartao:before{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,#ffffff55 45%,#ffd70066 50%,transparent 65%);transform:translateX(var(--brilho,-80%));pointer-events:none}
-.topo{white-space:nowrap;font-weight:900;letter-spacing:.5px;font-size:clamp(11px,3.4vw,15px);text-align:center;color:#fff;border-bottom:2px solid #d4af37;padding-bottom:12px}
-.foto{width:150px;height:150px;border-radius:50%;margin:28px auto 14px;border:5px solid #d4af37;background:linear-gradient(#ffffff33,#ffffff11);display:grid;place-items:center;font-size:64px}
-.nome{text-align:center;font-size:30px;font-weight:900;text-transform:uppercase}
-.tipo{text-align:center;color:#ffd700;font-weight:900;letter-spacing:3px;margin:8px 0 24px}
-.dados{display:grid;grid-template-columns:1fr auto;gap:14px;align-items:end;margin-top:30px}
-.rotulo{color:#bcd0ff;font-size:12px;letter-spacing:2px}
-.valor{font-size:20px;font-weight:bold;margin-bottom:14px}
-.qr{width:104px;height:104px;background:#fff;padding:6px;border-radius:12px}
-.selo{position:absolute;right:20px;top:190px;width:92px;height:92px;border-radius:50%;display:grid;place-items:center;text-align:center;font-weight:900;color:#5c4300;background:conic-gradient(from var(--giro,0deg),#fff3a6,#d4af37,#fff,#b8860b,#fff3a6);border:3px dashed #fff8;box-shadow:0 0 28px #ffd700aa;transform:rotate(-10deg)}
-.rodape{position:absolute;left:22px;right:22px;bottom:18px;text-align:center;color:#dbe6ff;font-size:13px}
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:#020d2e;padding:12px}
+.cartao{position:relative;width:min(96vw,430px);height:min(96vh,760px);border-radius:30px;overflow:hidden;color:#fff;padding:24px 24px 0;background:radial-gradient(circle at 85% 8%,#3b82f666,transparent 32%),radial-gradient(circle at 10% 55%,#00973933,transparent 35%),linear-gradient(165deg,#071f6b,#0a35a5 52%,#03123f);border:2px solid #d4af37;box-shadow:0 28px 65px #000c}
+.cartao:before{content:"";position:absolute;inset:0;background-image:radial-gradient(#ffffff55 1px,transparent 1.6px);background-size:34px 34px;opacity:.35}
+.cartao:after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 28%,#ffffff44 45%,#ffd70055 50%,transparent 66%);transform:translateX(var(--brilho,-85%));pointer-events:none}
+.conteudo{position:relative;z-index:2;height:100%;display:flex;flex-direction:column}
+.topo{display:flex;align-items:center;gap:8px;white-space:nowrap;font-weight:900;font-size:clamp(10px,3.25vw,14px);letter-spacing:.3px}
+.bandeira{flex:0 0 auto;width:30px;height:21px;border-radius:3px;background:#009739;position:relative;overflow:hidden;box-shadow:0 0 0 1px #fff8}
+.bandeira:before{content:"";position:absolute;inset:4px 6px;background:#fedD00;transform:rotate(45deg) scale(.72)}
+.bandeira:after{content:"";position:absolute;width:11px;height:11px;border-radius:50%;background:#002776;left:9px;top:5px}
+.linha{height:2px;background:linear-gradient(90deg,transparent,#d4af37,#fff3a6,#d4af37,transparent);margin:13px 0 20px}
+.foto-wrap{position:relative;width:178px;margin:2px auto 12px}
+.foto{width:178px;height:178px;border-radius:50%;border:6px solid #d4af37;background:radial-gradient(circle at 35% 25%,#315fc9,#0a2470);display:grid;place-items:center;box-shadow:0 14px 35px #0008,inset 0 0 0 4px #ffffff22}
+.foto svg{width:104px;height:104px;fill:#dbe6ff;opacity:.92}
+.selo{position:absolute;right:-48px;bottom:2px;width:98px;height:98px;border-radius:50%;display:grid;place-items:center;text-align:center;font-weight:900;color:#5c4300;background:conic-gradient(from var(--giro,0deg),#fff3a6,#d4af37,#fff,#b8860b,#fff3a6);border:3px solid #fff3a6;box-shadow:0 0 30px #ffd700aa;transform:rotate(-10deg);line-height:1.05}
+.nome{text-align:center;font-size:34px;font-weight:900;text-transform:uppercase;line-height:1.05}
+.tipo{text-align:center;color:#ffd700;font-weight:900;letter-spacing:4px;margin:9px 0 20px;font-size:14px}
+.chip{width:54px;height:40px;border-radius:9px;background:linear-gradient(135deg,#fff3a6,#d4af37,#9a7408);margin-bottom:18px;box-shadow:inset 0 0 0 2px #7a5c0055}
+.grade{display:grid;grid-template-columns:1fr 1fr;gap:16px 20px}
+.rotulo{color:#bcd0ff;font-size:11px;letter-spacing:2px;font-weight:bold}
+.valor{font-size:19px;font-weight:bold;margin-top:3px}
+.baixo{margin-top:auto;display:flex;justify-content:space-between;align-items:end;gap:16px;padding-bottom:18px}
+.qr{width:96px;height:96px;background:#fff;padding:6px;border-radius:13px}
+.faixas{position:relative;z-index:2;margin:0 -24px;height:34px;background:linear-gradient(100deg,#009739 0 58%,#fedD00 58% 82%,#002776 82%);display:grid;place-items:center;color:#fff;font-size:12px;font-weight:bold;text-shadow:0 1px 3px #0009}
 </style>
 </head>
 <body>
-<div class="cartao" id="c">
-  <div class="topo">VOZ ORDEM TRABALHO ORGULHO DE SER 🇧🇷</div>
-  <div class="foto">👤</div>
-  <div class="selo">VOTO<br>56</div>
+<div class="cartao" id="c"><div class="conteudo">
+  <div class="topo"><span>VOZ ORDEM TRABALHO ORGULHO DE SER</span><span class="bandeira"></span></div>
+  <div class="linha"></div>
+  <div class="foto-wrap">
+    <div class="foto"><svg viewBox="0 0 24 24"><path d="M12 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5zm0 2c-4.4 0-8 2.2-8 5v1h16v-1c0-2.8-3.6-5-8-5z"/></svg></div>
+    <div class="selo">VOTO<br>56</div>
+  </div>
   <div class="nome" id="nome">Seu Nome</div>
   <div class="tipo">APOIADOR FUNDADOR</div>
-  <div class="dados">
-    <div>
-      <div class="rotulo">NÚMERO</div><div class="valor" id="numero">000001</div>
-      <div class="rotulo">CIDADE / UF</div><div class="valor" id="cidade">Curitiba / PR</div>
-    </div>
+  <div class="chip"></div>
+  <div class="grade">
+    <div><div class="rotulo">NÚMERO</div><div class="valor" id="numero">000001</div></div>
+    <div><div class="rotulo">DESDE</div><div class="valor">2026</div></div>
+    <div><div class="rotulo">CIDADE / UF</div><div class="valor" id="cidade">Curitiba / PR</div></div>
+    <div><div class="rotulo">ZONA ELEITORAL</div><div class="valor" id="zona">001ª</div></div>
+  </div>
+  <div class="baixo">
+    <div><div class="rotulo">VOTO56</div><div class="valor">Orgulho de ser 🇧🇷</div></div>
     <img class="qr" id="qr" alt="QR Code">
   </div>
-  <div class="rodape">Apoiar não é se filiar • VOTO56</div>
-</div>
+  <div class="faixas">Apoiar não é se filiar • VOTO56</div>
+</div></div>
 <script>
 const p=new URLSearchParams(location.search);
-for(const id of ["nome","numero","cidade"]) if(p.get(id)) document.getElementById(id).textContent=p.get(id);
+for(const id of ["nome","numero","cidade","zona"]) if(p.get(id)) document.getElementById(id).textContent=p.get(id);
 document.getElementById("qr").src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data="+encodeURIComponent(location.href);
 const c=document.getElementById("c");
-addEventListener("pointermove",e=>{
-  const x=e.clientX/innerWidth;
-  c.style.setProperty("--brilho",(-80+x*160)+"%");
-  c.style.setProperty("--giro",(x*360)+"deg");
-});
+addEventListener("pointermove",e=>{const x=e.clientX/innerWidth;c.style.setProperty("--brilho",(-85+x*170)+"%");c.style.setProperty("--giro",(x*360)+"deg")});
 </script>
 </body>
 </html>
