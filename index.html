@@ -783,24 +783,59 @@ async function carregarNacional() {
 </div>
 
 <script>
-// ===== AVISO DE EXTREMA IMPORTÂNCIA =====
-const AVISO = {
-  ativo: true,
-  id: "teste2",
-  titulo: "Aviso importante",
-  texto: "Este é um teste do aviso que todos têm que ver."
-};
+<style>
+@keyframes selo-vibra{
+  0%,100%{transform:translateX(0) rotate(0)}
+  20%{transform:translateX(-3px) rotate(-4deg)}
+  40%{transform:translateX(3px) rotate(4deg)}
+  60%{transform:translateX(-3px) rotate(-4deg)}
+  80%{transform:translateX(3px) rotate(4deg)}
+}
+.selo-carteirinha.selo-notificacao{animation:selo-vibra .5s ease-in-out infinite}
+</style>
 
-if (AVISO.ativo && localStorage.getItem("avisoVisto") !== AVISO.id) {
-  document.getElementById("avisoTitulo").textContent = AVISO.titulo;
-  document.getElementById("avisoTexto").textContent = AVISO.texto;
-  document.getElementById("avisoImportante").style.display = "flex";
+<script>
+// ===== SELO VIBRA E AVISO IMPORTANTE, PELO PAINEL =====
+let avisoAtualId = null;
+
+async function checarAvisosPainel(){
+  const { data } = await sb.from("notificacoes").select("*")
+    .eq("ativa", true).order("criado_em", { ascending:false }).limit(5);
+  if (!data) return;
+
+  const lidos = JSON.parse(localStorage.getItem("avisos_lidos") || "[]");
+  const selo = document.querySelector(".selo-carteirinha");
+
+  const vibrando = data.find(a => a.vibrar && !lidos.includes(a.id));
+  if (vibrando) {
+    selo.classList.add("selo-notificacao");
+    if (navigator.vibrate) navigator.vibrate([200,100,200]);
+  } else {
+    selo.classList.remove("selo-notificacao");
+  }
+
+  const importante = data.find(a => a.importante && !lidos.includes(a.id));
+  if (importante && avisoAtualId !== importante.id) {
+    avisoAtualId = importante.id;
+    document.getElementById("avisoTitulo").textContent = importante.titulo;
+    document.getElementById("avisoTexto").textContent = importante.mensagem;
+    document.getElementById("avisoImportante").style.display = "flex";
+    if (navigator.vibrate) navigator.vibrate([300,100,300]);
+  }
 }
 
-function fecharAviso() {
-  localStorage.setItem("avisoVisto", AVISO.id);
+function fecharAviso(){
+  const lidos = JSON.parse(localStorage.getItem("avisos_lidos") || "[]");
+  if (avisoAtualId && !lidos.includes(avisoAtualId)) lidos.push(avisoAtualId);
+  localStorage.setItem("avisos_lidos", JSON.stringify(lidos));
   document.getElementById("avisoImportante").style.display = "none";
+  document.querySelector(".selo-carteirinha").classList.remove("selo-notificacao");
+  carregarAvisos();
 }
+
+checarAvisosPainel();
+setInterval(checarAvisosPainel, 30000);
+</script>
 </script>
 </body>
    
