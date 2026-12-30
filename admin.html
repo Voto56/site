@@ -144,6 +144,7 @@ async function notificacoes(){
  const {data}=await sb.from("notificacoes").select("*").order("id",{ascending:false});
  $("listaNotificacoes").innerHTML=(data||[]).map(n=>`<div class="item"><b>${n.titulo}</b><br>
  <small>${n.mensagem} | ${n.municipio||n.uf||"Todos"} | ${n.ativa?"Ativa":"Desligada"}</small><br>
+ <button onclick="editar('${n.id}')" style="width:auto;padding:8px 14px">Editar</button>
  <button onclick="republicar('${n.id}')" style="width:auto;padding:8px 14px">Republicar</button>
  <button class="apagar" onclick="apagar('notificacoes','${n.id}')">Apagar aviso</button></div>`).join("");
 }
@@ -158,6 +159,43 @@ importante:$("n_importante").checked,
 ativa:true
  });
  alert(error?error.message:"Aviso publicado no app"); notificacoes();
+}
+ async function editar(id){
+  const {data,error} = await sb.from("notificacoes").select("*").eq("id",id).single();
+  if(error){alert(error.message);return;}
+  const titulo = prompt("Título do aviso:", data.titulo || "");
+  if(titulo === null) return;
+  const mensagem = prompt("Texto do aviso:", data.mensagem || "");
+  if(mensagem === null) return;
+  const uf = prompt("UF (vazio = todo o Brasil):", data.uf || "");
+  if(uf === null) return;
+  const municipio = prompt("Município (vazio = estado todo):", data.municipio || "");
+  if(municipio === null) return;
+  const link = prompt("Link (pode deixar vazio):", data.link || "");
+  if(link === null) return;
+  const texto_botao = prompt("Texto do botão (pode deixar vazio):", data.texto_botao || "");
+  if(texto_botao === null) return;
+  const fixada = prompt("Fixada? sim ou nao:", data.fixada ? "sim" : "nao");
+  if(fixada === null) return;
+  const vibrar = prompt("Vibrar o selo? sim ou nao:", data.vibrar ? "sim" : "nao");
+  if(vibrar === null) return;
+  const importante = prompt("Extrema importância, abre a tela? sim ou nao:", data.importante ? "sim" : "nao");
+  if(importante === null) return;
+  const ativa = prompt("Aviso ligado? sim ou nao:", data.ativa ? "sim" : "nao");
+  if(ativa === null) return;
+  const {error:e2} = await sb.from("notificacoes").update({
+    titulo, mensagem,
+    uf: uf.trim().toUpperCase() || null,
+    municipio: municipio.trim() || null,
+    link: link.trim() || null,
+    texto_botao: texto_botao.trim() || null,
+    fixada: fixada.trim().toLowerCase() === "sim",
+    vibrar: vibrar.trim().toLowerCase() === "sim",
+    importante: importante.trim().toLowerCase() === "sim",
+    ativa: ativa.trim().toLowerCase() === "sim"
+  }).eq("id",id);
+  alert(e2 ? e2.message : "Aviso editado!");
+  notificacoes();
 }
  async function republicar(id){
   const {data,error} = await sb.from("notificacoes").select("*").eq("id",id).single();
