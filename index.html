@@ -712,6 +712,56 @@ async function carregarNacional() {
 @keyframes selo-flutua{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
 </style>
 <a class="selo-carteirinha" href="carteirinha.html" aria-label="Minha carteirinha"><span>VOTO 56<small>CARTEIRINHA</small></span></a>
+   <script>
+(function(){
+  const selo = document.querySelector(".selo-carteirinha");
+  selo.style.touchAction = "none";
+
+  const salvo = localStorage.getItem("posicaoSelo");
+  if (salvo) {
+    const p = JSON.parse(salvo);
+    selo.style.left = p.x + "px";
+    selo.style.top = p.y + "px";
+    selo.style.right = "auto";
+    selo.style.bottom = "auto";
+  }
+
+  let arrastando = false, moveu = false, dx = 0, dy = 0;
+
+  selo.addEventListener("pointerdown", e => {
+    arrastando = true; moveu = false;
+    const r = selo.getBoundingClientRect();
+    dx = e.clientX - r.left; dy = e.clientY - r.top;
+    selo.setPointerCapture(e.pointerId);
+  });
+
+  selo.addEventListener("pointermove", e => {
+    if (!arrastando) return;
+    const x = e.clientX - dx, y = e.clientY - dy;
+    if (Math.abs(x - selo.offsetLeft) > 5 || Math.abs(y - selo.offsetTop) > 5) moveu = true;
+    selo.style.left = Math.max(0, Math.min(x, innerWidth - 78)) + "px";
+    selo.style.top = Math.max(0, Math.min(y, innerHeight - 78)) + "px";
+    selo.style.right = "auto";
+    selo.style.bottom = "auto";
+  });
+
+  selo.addEventListener("pointerup", () => {
+    arrastando = false;
+    localStorage.setItem("posicaoSelo", JSON.stringify({x: selo.offsetLeft, y: selo.offsetTop}));
+  });
+
+  selo.addEventListener("click", e => {
+    if (moveu) { e.preventDefault(); moveu = false; }
+  });
+
+  selo.addEventListener("dblclick", e => {
+    e.preventDefault();
+    localStorage.removeItem("posicaoSelo");
+    selo.style.left = ""; selo.style.top = "";
+    selo.style.right = "16px"; selo.style.bottom = "16px";
+  });
+})();
+</script>
 
    <style>
 @keyframes sinoPulsar { 0%,100%{transform:scale(1)} 50%{transform:scale(1.15) rotate(8deg)} }
