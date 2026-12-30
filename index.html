@@ -545,11 +545,11 @@ async function abrirMenuAvatar() {
   const user = data.session.user;
 
   const { data: perfil } = await sb.from("perfis")
-    .select("nome, nivel").eq("user_id", user.id).single();
+  .select("nome, cargo, esfera").eq("user_id", user.id).single();
 
   const desde = new Date(user.created_at).toLocaleDateString("pt-BR");
   const nome = (perfil && perfil.nome) || user.email;
-  const nivel = (perfil && perfil.nivel) || "apoiador";
+  const nivel = ((perfil && perfil.cargo) || "apoiador") + (perfil && perfil.esfera ? " " + perfil.esfera : "");
 
   const menu = document.createElement("div");
   menu.id = "menu-avatar";
@@ -570,13 +570,13 @@ async function abrirMenuAvatar() {
   const user = data.session.user;
 
   const { data: perfil } = await sb.from("perfis")
-    .select("nome, nivel").eq("user_id", user.id).single();
+.select("nome, cargo, esfera").eq("user_id", user.id).single();
 
   const { data: membro } = await sb.from("comissao_membros")
     .select("id").eq("user_id", user.id).maybeSingle();
 
   const btn = document.querySelector(".entrar");
-  if ((perfil && perfil.nivel === "admin") || membro) {
+if ((perfil && (perfil.cargo === "admin_master" || perfil.esfera === "nacional")) || membro) {
     btn.textContent = "CRM";
     btn.onclick = () => abrirCRM();
   } else {
@@ -597,8 +597,8 @@ atualizarTopo();
   if (!sessao.session) return irPara("entrar");
   const { data: perfil } = await sb.from("perfis")
     .select("*").eq("user_id", sessao.session.user.id).single();
-  if (!perfil || perfil.nivel === "apoiador") return irPara("perfil");
-  if (perfil.nivel === "nacional" || perfil.nivel === "admin") {
+ if (!perfil || !perfil.cargo || perfil.cargo === "apoiador" || perfil.cargo === "filiado") return irPara("perfil");
+if (perfil.cargo === "admin_master" || perfil.esfera === "nacional") {
     irPara("nacional");
     carregarNacional();
   }
