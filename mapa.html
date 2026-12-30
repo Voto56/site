@@ -29,15 +29,12 @@ const sb = window.supabase.createClient(
   "sb_publishable_o2bEI_71MI5SWDoGZIQYvg_E_vORb0P"
 );
 
-// Catálogo: só entra estado/município que tem mapa desenhado.
-// Achou mapa novo? Acrescenta uma linha aqui e ele aparece nas caixinhas.
 const MAPAS = [
   { uf: "PR", municipio: "Curitiba", campoZona: "zona_eleit",
     url: "https://geopr.iat.pr.gov.br/server/rest/services/Hosted/TRE_LOCAL_VOTACAO/FeatureServer/1/query"
        + "?where=1%3D1&outFields=zona_eleit,num_eleito,num_locais&outSR=4326&f=geojson" }
 ];
 
-// MT: o TRE-MT publica o estado todo, então os municípios vêm do próprio serviço
 const MT_BASE = "https://tremtgis.tre-mt.jus.br/server/rest/services/GIS/srv_zonas_areas_features/MapServer/2/query";
 async function municipiosMT() {
   const u = MT_BASE + "?where=1%3D1&outFields=no_mun_sed&returnDistinctValues=true"
@@ -67,6 +64,7 @@ function limites(geo) {
 
 async function carregar(item) {
   atual = item;
+  if (!map.loaded()) await new Promise(r => map.once("load", r));
   const dados = await (await fetch(item.url)).json();
   const { data } = await sb.rpc("apoiadores_por_zona_mun",
     { p_uf: item.uf, p_municipio: item.municipio });
@@ -99,14 +97,6 @@ const selUF = document.getElementById("uf");
 const selMun = document.getElementById("municipio");
 let catalogo = [...MAPAS];
 
-(async () => {
-  try { catalogo = catalogo.concat(await municipiosMT()); } catch (e) {}
-  const ufs = [...new Set(catalogo.map(m => m.uf))].sort();
-  selUF.innerHTML = '<option value="">UF</option>' + ufs.map(u => `<option>${u}</option>`).join("");
-  selUF.value = "PR";
-  selUF.dispatchEvent(new Event("change"));
-})();
-
 selUF.addEventListener("change", () => {
   const lista = catalogo.filter(m => m.uf === selUF.value);
   selMun.innerHTML = '<option value="">Município</option>'
@@ -120,6 +110,16 @@ selMun.addEventListener("change", () => {
   const lista = catalogo.filter(m => m.uf === selMun.dataset.uf);
   if (lista[selMun.value]) carregar(lista[selMun.value]);
 });
+
+function montarUFs() {
+  const ufs = [...new Set(catalogo.map(m => m.uf))].sort();
+  const atualUF = selUF.value || "PR";
+  selUF.innerHTML = '<option value="">UF</option>' + ufs.map(u => `<option>${u}</option>`).join("");
+  selUF.value = atualUF;
+}
+montarUFs();
+selUF.dispatchEvent(new Event("change"));
+municipiosMT().then(lista => { catalogo = catalogo.concat(lista); montarUFs(); }).catch(() => {});
 </script>
 </body>
 </html>
