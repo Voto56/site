@@ -73,6 +73,8 @@ button.apagar{background:#c0392b;width:auto;padding:8px 14px}button.cinza{backgr
 <input id="n_link" placeholder="Link do botão, opcional">
 <input id="n_botao" placeholder="Texto do botão, opcional">
 <label><input type="checkbox" id="n_fixada" style="width:auto"> Fixar no topo</label>
+ <label><input type="checkbox" id="n_vibrar" style="width:auto"> Vibrar o selo</label><br>
+<label><input type="checkbox" id="n_importante" style="width:auto"> Extrema importância (abre na tela)</label>
 <button onclick="addNotificacao()">Publicar aviso</button>
 <div id="listaNotificacoes"></div>
 </div>
@@ -149,7 +151,10 @@ async function addNotificacao(){
   titulo:$("n_titulo").value,mensagem:$("n_msg").value,
   uf:$("n_uf").value.toUpperCase()||null,municipio:$("n_municipio").value||null,
   link:$("n_link").value||null,texto_botao:$("n_botao").value||null,
-  fixada:$("n_fixada").checked,ativa:true
+fixada:$("n_fixada").checked,
+vibrar:$("n_vibrar").checked,
+importante:$("n_importante").checked,
+ativa:true
  });
  alert(error?error.message:"Aviso publicado no app"); notificacoes();
 }
