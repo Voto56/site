@@ -394,6 +394,17 @@
     "https://kyhkhupsyoxxnzwqqhad.supabase.co",
     "sb_publishable_o2bEI_71MI5SWDoGZIQYvg_E_vORb0P"
   );
+     const params = new URLSearchParams(window.location.search);
+  let coletor = params.get('coletor') || localStorage.getItem('coletor') || '';
+  let coletorTitulo = params.get('titulo') || localStorage.getItem('coletor_titulo') || '';
+  if (coletor) {
+    localStorage.setItem('coletor', coletor);
+    localStorage.setItem('coletor_titulo', coletorTitulo);
+    const aviso = document.createElement('div');
+    aviso.textContent = 'Você foi convidado por: ' + coletor;
+    aviso.style.cssText = 'background:#0b3d91;color:#fff;padding:10px 14px;border-radius:10px;margin:10px;font-weight:bold;text-align:center';
+    document.getElementById('tela-apoio').prepend(aviso);
+  }
 
   function irPara(nome) {
     document.querySelectorAll(".tela").forEach(t => t.classList.remove("ativa"));
