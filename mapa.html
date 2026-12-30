@@ -3,52 +3,122 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mapa das Zonas Eleitorais</title>
+<title>Mapa das Zonas Eleitorais · VOTO56</title>
 <link href="https://unpkg.com/maplibre-gl@4/dist/maplibre-gl.css" rel="stylesheet">
 <script src="https://unpkg.com/maplibre-gl@4/dist/maplibre-gl.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<style>html,body{margin:0;height:100%}#mapa{height:100%}</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  html,body{margin:0;height:100%;font-family:system-ui,sans-serif}
+  #barra{position:fixed;top:0;left:0;right:0;z-index:10;background:#fff;
+    padding:10px;display:flex;gap:8px;box-shadow:0 2px 10px rgba(0,0,0,.15)}
+  #barra select{flex:1;padding:12px;font-size:16px;border:1.5px solid #c3d2ee;
+    border-radius:12px;color:#001a5c;background:#fff}
+  #barra #uf{flex:0 0 84px}
+  #mapa{position:fixed;inset:0}
+</style>
 </head>
 <body>
+<div id="barra">
+  <select id="uf"><option value="">UF</option></select>
+  <select id="municipio" disabled><option value="">Escolha a UF</option></select>
+</div>
 <div id="mapa"></div>
 <script>
-const map = new maplibregl.Map({
-  container: 'mapa',
-  style: 'https://tiles.openfreemap.org/styles/liberty',
-  center: [-49.27, -25.43],
-  zoom: 11
-});
-map.addControl(new maplibregl.NavigationControl());
-
-const url = 'https://geopr.iat.pr.gov.br/server/rest/services/Hosted/TRE_LOCAL_VOTACAO/FeatureServer/1/query'
-    + '?where=1%3D1&outFields=zona_eleit,num_eleito,num_locais&outSR=4326&f=geojson';
-
 const sb = window.supabase.createClient(
   "https://kyhkhupsyoxxnzwqqhad.supabase.co",
   "sb_publishable_o2bEI_71MI5SWDoGZIQYvg_E_vORb0P"
 );
 
-map.on('load', async () => {
-  const dados = await (await fetch(url)).json();
-  const { data: contagem } = await sb.rpc('apoiadores_por_zona');
-  const porZona = {};
-  (contagem || []).forEach(c => porZona[parseInt(c.zona)] = c.total);
+// Catálogo: só entra estado/município que tem mapa desenhado.
+// Achou mapa novo? Acrescenta uma linha aqui e ele aparece nas caixinhas.
+const MAPAS = [
+  { uf: "PR", municipio: "Curitiba", campoZona: "zona_eleit",
+    url: "https://geopr.iat.pr.gov.br/server/rest/services/Hosted/TRE_LOCAL_VOTACAO/FeatureServer/1/query"
+       + "?where=1%3D1&outFields=zona_eleit,num_eleito,num_locais&outSR=4326&f=geojson" }
+];
 
-  map.addSource('zonas', { type: 'geojson', data: dados });
-  map.addLayer({ id: 'zonas-fill', type: 'fill', source: 'zonas',
-    paint: { 'fill-color': '#0a7a42', 'fill-opacity': 0.25 } });
-  map.addLayer({ id: 'zonas-line', type: 'line', source: 'zonas',
-    paint: { 'line-color': '#0a7a42', 'line-width': 2 } });
+// MT: o TRE-MT publica o estado todo, então os municípios vêm do próprio serviço
+const MT_BASE = "https://tremtgis.tre-mt.jus.br/server/rest/services/GIS/srv_zonas_areas_features/MapServer/2/query";
+async function municipiosMT() {
+  const u = MT_BASE + "?where=1%3D1&outFields=no_mun_sed&returnDistinctValues=true"
+          + "&returnGeometry=false&orderByFields=no_mun_sed&f=json";
+  const r = await (await fetch(u)).json();
+  return (r.features || []).map(f => f.attributes.no_mun_sed).filter(Boolean)
+    .map(nome => ({ uf: "MT", municipio: nome, campoZona: "nr_ze",
+      url: MT_BASE + "?where=" + encodeURIComponent("no_mun_sed='" + nome.replace(/'/g, "''") + "'")
+         + "&outFields=nr_ze,no_mun_sed&outSR=4326&f=geojson" }));
+}
 
-  map.on('click', 'zonas-fill', e => {
-    const p = e.features[0].properties;
-    const apoios = porZona[parseInt(p.zona_eleit)] || 0;
-    new maplibregl.Popup().setLngLat(e.lngLat)
-      .setHTML('<b>Zona ' + p.zona_eleit + '</b><br>Apoiadores VOTO56: <b>' + apoios + '</b>'
-                + '<br>Eleitores: ' + Number(p.num_eleito).toLocaleString('pt-BR')
-                + '<br>Locais de votação: ' + p.num_locais)
-      .addTo(map);
-  });
+const map = new maplibregl.Map({
+  container: "mapa",
+  style: "https://tiles.openfreemap.org/styles/liberty",
+  center: [-49.27, -25.43], zoom: 11
+});
+map.addControl(new maplibregl.NavigationControl(), "bottom-right");
+
+let atual = null, porZona = {};
+
+function limites(geo) {
+  const b = new maplibregl.LngLatBounds();
+  const anda = c => Array.isArray(c[0]) ? c.forEach(anda) : b.extend(c);
+  geo.features.forEach(f => f.geometry && anda(f.geometry.coordinates));
+  return b;
+}
+
+async function carregar(item) {
+  atual = item;
+  const dados = await (await fetch(item.url)).json();
+  const { data } = await sb.rpc("apoiadores_por_zona_mun",
+    { p_uf: item.uf, p_municipio: item.municipio });
+  porZona = {};
+  (data || []).forEach(c => porZona[parseInt(c.zona)] = c.total);
+
+  if (map.getSource("zonas")) map.getSource("zonas").setData(dados);
+  else {
+    map.addSource("zonas", { type: "geojson", data: dados });
+    map.addLayer({ id: "zonas-fill", type: "fill", source: "zonas",
+      paint: { "fill-color": "#0a7a42", "fill-opacity": 0.25 } });
+    map.addLayer({ id: "zonas-line", type: "line", source: "zonas",
+      paint: { "line-color": "#0a7a42", "line-width": 2 } });
+  }
+  const b = limites(dados);
+  if (!b.isEmpty()) map.fitBounds(b, { padding: { top: 90, bottom: 30, left: 30, right: 30 } });
+}
+
+map.on("click", "zonas-fill", e => {
+  const p = e.features[0].properties;
+  const zona = p[atual.campoZona];
+  let html = "<b>Zona " + zona + "</b> · " + atual.municipio + "/" + atual.uf
+           + "<br>Apoiadores VOTO56: <b>" + (porZona[parseInt(zona)] || 0) + "</b>";
+  if (p.num_eleito) html += "<br>Eleitores: " + Number(p.num_eleito).toLocaleString("pt-BR");
+  if (p.num_locais) html += "<br>Locais de votação: " + p.num_locais;
+  new maplibregl.Popup().setLngLat(e.lngLat).setHTML(html).addTo(map);
+});
+
+const selUF = document.getElementById("uf");
+const selMun = document.getElementById("municipio");
+let catalogo = [...MAPAS];
+
+(async () => {
+  try { catalogo = catalogo.concat(await municipiosMT()); } catch (e) {}
+  const ufs = [...new Set(catalogo.map(m => m.uf))].sort();
+  selUF.innerHTML = '<option value="">UF</option>' + ufs.map(u => `<option>${u}</option>`).join("");
+  selUF.value = "PR";
+  selUF.dispatchEvent(new Event("change"));
+})();
+
+selUF.addEventListener("change", () => {
+  const lista = catalogo.filter(m => m.uf === selUF.value);
+  selMun.innerHTML = '<option value="">Município</option>'
+    + lista.map((m, i) => `<option value="${i}">${m.municipio}</option>`).join("");
+  selMun.disabled = !lista.length;
+  selMun.dataset.uf = selUF.value;
+  if (lista.length === 1) { selMun.value = "0"; selMun.dispatchEvent(new Event("change")); }
+});
+
+selMun.addEventListener("change", () => {
+  const lista = catalogo.filter(m => m.uf === selMun.dataset.uf);
+  if (lista[selMun.value]) carregar(lista[selMun.value]);
 });
 </script>
 </body>
