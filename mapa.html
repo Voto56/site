@@ -35,7 +35,7 @@ const MAPAS = [
        + "?where=1%3D1&outFields=zona_eleit,num_eleito,num_locais&outSR=4326&f=geojson" }
 ];
 
-const MT_BASE = "https://tremtgis.tre-mt.jus.br/server/rest/services/GIS/srv_zonas_areas_features/MapServer/2/query";
+const MT_BASE = "https://tremtgis.tre-mt.jus.br/arcgis/rest/services/GIS/srv_zonas_areas_features/MapServer/2/query";
 async function municipiosMT() {
   const u = MT_BASE + "?where=1%3D1&outFields=no_mun_sed&returnDistinctValues=true"
           + "&returnGeometry=false&orderByFields=no_mun_sed&f=json";
