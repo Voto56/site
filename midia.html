@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TV VOTO · VOTO56</title>
+<style>
+  body{margin:0;font-family:system-ui,sans-serif;background:#0b1020;color:#fff;padding:16px}
+  h1{font-size:22px;margin:4px 0 14px}
+  .tv{position:relative;padding-top:56.25%;border-radius:16px;overflow:hidden;background:#000}
+  .tv iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+  h2{font-size:17px;margin:22px 0 10px}
+  .item{display:block;width:100%;text-align:left;background:#182040;color:#fff;border:0;
+    border-radius:14px;padding:14px;margin-bottom:8px;font-size:16px;cursor:pointer}
+  .item.ativo{background:#0a7a42}
+  audio{width:100%;margin-top:6px}
+</style>
+</head>
+<body>
+<h1>📺 TV VOTO</h1>
+<div class="tv"><iframe id="tela" allowfullscreen
+  allow="autoplay; encrypted-media; picture-in-picture"></iframe></div>
+<div id="videos"></div>
+
+<h2>📻 Canal de áudio</h2>
+<div id="audios"></div>
+<audio id="player" controls></audio>
+
+<h2>🎥 Sala ao vivo</h2>
+<button class="item" id="entrarSala">Entrar na videochamada</button>
+<div class="tv" id="caixaSala" style="display:none">
+  <iframe id="sala" allow="camera; microphone; fullscreen; display-capture"></iframe>
+</div>
+
+<script>
+// ===== TROCA AQUI: seus vídeos e áudios =====
+const VIDEOS = [
+  { titulo: "Vídeo de teste", youtube: "aqz-KE-bpKQ" }
+];
+const AUDIOS = [
+  { titulo: "Áudio de teste", arquivo: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" }
+];
+// ============================================
+
+const tela = document.getElementById("tela");
+const caixaVideos = document.getElementById("videos");
+VIDEOS.forEach((v, i) => {
+  const b = document.createElement("button");
+  b.className = "item" + (i === 0 ? " ativo" : "");
+  b.textContent = "▶ " + v.titulo;
+  b.onclick = () => {
+    tela.src = "https://www.youtube.com/embed/" + v.youtube + "?autoplay=1";
+    caixaVideos.querySelectorAll(".item").forEach(x => x.classList.remove("ativo"));
+    b.classList.add("ativo");
+  };
+  caixaVideos.appendChild(b);
+});
+tela.src = "https://www.youtube.com/embed/" + VIDEOS[0].youtube;
+
+const player = document.getElementById("player");
+const caixaAudios = document.getElementById("audios");
+AUDIOS.forEach(a => {
+  const b = document.createElement("button");
+  b.className = "item";
+  b.textContent = "🎧 " + a.titulo;
+  b.onclick = () => { player.src = a.arquivo; player.play(); };
+  caixaAudios.appendChild(b);
+});
+
+document.getElementById("entrarSala").onclick = () => {
+  document.getElementById("caixaSala").style.display = "block";
+  document.getElementById("sala").src =
+    "https://meet.jit.si/VOTO56-x7k9p2m4#config.prejoinPageEnabled=false";
+};
+</script>
+</body>
+</html>
