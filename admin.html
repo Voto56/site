@@ -144,6 +144,7 @@ async function notificacoes(){
  const {data}=await sb.from("notificacoes").select("*").order("id",{ascending:false});
  $("listaNotificacoes").innerHTML=(data||[]).map(n=>`<div class="item"><b>${n.titulo}</b><br>
  <small>${n.mensagem} | ${n.municipio||n.uf||"Todos"} | ${n.ativa?"Ativa":"Desligada"}</small><br>
+ <button onclick="republicar('${n.id}')" style="width:auto;padding:8px 14px">Republicar</button>
  <button class="apagar" onclick="apagar('notificacoes','${n.id}')">Apagar aviso</button></div>`).join("");
 }
 async function addNotificacao(){
@@ -157,6 +158,17 @@ importante:$("n_importante").checked,
 ativa:true
  });
  alert(error?error.message:"Aviso publicado no app"); notificacoes();
+}
+ async function republicar(id){
+  const {data,error} = await sb.from("notificacoes").select("*").eq("id",id).single();
+  if(error){alert(error.message);return;}
+  delete data.id;
+  delete data.criado_em;
+  delete data.created_at;
+  data.ativa = true;
+  const {error:e2} = await sb.from("notificacoes").insert(data);
+  alert(e2 ? e2.message : "Aviso republicado! Vai vibrar de novo pra todo mundo.");
+  notificacoes();
 }
 async function apagar(tabela,id){
  if(!confirm("Tem certeza?"))return;
