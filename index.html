@@ -288,6 +288,9 @@
         <select id="uf" required></select>
       </div>
     </div>
+    <label for="zona">Zona eleitoral</label>
+    <input id="zona" required inputmode="numeric" maxlength="3" placeholder="Ex.: 145">
+    <p class="ajuda">Tá na tela inicial do e-Título, logo abaixo do seu nome.</p>
 
     <label for="celular">Celular WhatsApp</label>
     <input id="celular" required inputmode="tel" placeholder="(XX)XXXXX XXXX">
@@ -457,7 +460,8 @@
     const dados = {
       nome_completo: document.getElementById("nome").value.trim().toUpperCase(),
       numero_titulo: titulo.value.replace(/\D/g, ""),
-      municipio_vota: selCidade.value,
+           municipio_vota: selCidade.value,
+      zona_eleitoral: document.getElementById("zona").value.replace(/\D/g, ""),
       uf: selEstado.value,
       celular: celular.value.replace(/\D/g, "")
     };
