@@ -637,5 +637,45 @@ async function carregarNacional() {
 
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
 </script>
+   <script>
+// Botão "Instalar o app"
+(function () {
+  const instalado = window.matchMedia("(display-mode: standalone)").matches
+                 || window.navigator.standalone === true;
+  if (instalado) return; // já tá instalado, nem mostra
+
+  const btn = document.createElement("button");
+  btn.textContent = "📲 Instalar o app VOTO56";
+  btn.style.cssText = "position:fixed;left:16px;right:16px;bottom:16px;z-index:99;"
+    + "padding:16px;font-size:17px;font-weight:700;border:0;border-radius:16px;"
+    + "background:#0a7a42;color:#fff;box-shadow:0 6px 20px rgba(0,0,0,.25);cursor:pointer";
+  document.body.appendChild(btn);
+
+  let convite = null;
+  window.addEventListener("beforeinstallprompt", e => {
+    e.preventDefault();
+    convite = e; // Android/Chrome: guarda o convite oficial
+  });
+
+  btn.addEventListener("click", async () => {
+    if (convite) {
+      convite.prompt();
+      const r = await convite.userChoice;
+      if (r.outcome === "accepted") btn.remove();
+      convite = null;
+    } else {
+      // iPhone (e quem o navegador não ofereceu): ensina o caminho manual
+      alert("Pra instalar:\n\n"
+        + "iPhone: toca em Compartilhar (o quadradinho com a seta pra cima) "
+        + "e depois em \"Adicionar à Tela de Início\".\n\n"
+        + "Android: toca nos três pontinhos do navegador "
+        + "e depois em \"Instalar aplicativo\".");
+    }
+  });
+
+  window.addEventListener("appinstalled", () => btn.remove());
+})();
+</script>
 </body>
+   
 </html>
