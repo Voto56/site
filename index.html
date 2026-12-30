@@ -475,7 +475,9 @@
            municipio_vota: selCidade.value,
       zona_eleitoral: document.getElementById("zona").value.replace(/\D/g, ""),
       uf: selEstado.value,
-      celular: celular.value.replace(/\D/g, "")
+           celular: celular.value.replace(/\D/g, ""),
+      coletor: coletor || null,
+      coletor_titulo: coletorTitulo || null
     };
 
     const { error } = await sb.from("apoiadores").insert(dados);
