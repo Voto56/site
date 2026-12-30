@@ -73,6 +73,21 @@ addEventListener("pointermove",e=>{const x=e.clientX/innerWidth;c.style.setPrope
   img.style.display = "block";
   document.getElementById("texto-foto").style.display = "none";
 });
+
+  fetch("https://kyhkhupsyoxxnzwqqhad.supabase.co/rest/v1/apoiadores?select=id,nome_completo,municipio_vota,uf,created_at&email=eq.eneasbrasilteste@testeuebanet.com.br&limit=1", {
+  headers: {
+    "apikey": "sb_publishable_o2bEI_71MI5SWDoGZIQYvg_E_vORb0P",
+    "Authorization": "Bearer sb_publishable_o2bEI_71MI5SWDoGZIQYvg_E_vORb0P"
+  }
+})
+.then(r => r.json())
+.then(dados => {
+  if (!dados.length) return;
+  const a = dados[0];
+  document.getElementById("nome").textContent = a.nome_completo;
+  document.getElementById("cidade").textContent = a.municipio_vota + " / " + a.uf;
+  document.getElementById("numero").textContent = a.id.slice(0, 6).toUpperCase();
+});
 </script>
 </body>
 </html>
