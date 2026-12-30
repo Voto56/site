@@ -253,68 +253,100 @@
 
 <!-- APOIO -->
 <section class="tela" id="tela-apoio">
-  <div class="selo"><i></i>FORMULÁRIO DE ASSINATURAS</div>
-  <h1 class="titulo">Apoio com validação</h1>
-  <p class="subtitulo">Confirme seus dados com o e-Título</p>
-  <div class="risco"></div>
+<style>
+#tela-apoio{background:#eaf4ff;padding:0 14px 110px;font-family:Arial,sans-serif}
+#tela-apoio .topo56{background:linear-gradient(135deg,#062a6b,#0b4db3);color:#fff;margin:0 -14px;padding:26px 20px 34px;border-radius:0 0 28px 28px;position:relative;overflow:hidden}
+#tela-apoio .topo56:after{content:"";position:absolute;left:-10%;right:-10%;bottom:-22px;height:38px;background:linear-gradient(90deg,#009739 55%,#ffdf00 55%);border-radius:50%}
+#tela-apoio .logo56{font-size:34px;font-weight:900;font-style:italic}
+#tela-apoio .logo56 b{color:#ffdf00}
+#tela-apoio .topo56 h1{font-size:25px;margin:14px 0 4px}
+#tela-apoio .topo56 p{margin:0;opacity:.9}
+#aviso-coletor{margin-top:16px}
+#tela-apoio .caixa56{background:#fff;border-radius:20px;padding:20px 16px;margin-top:16px;box-shadow:0 4px 18px rgba(6,42,107,.10)}
+#tela-apoio h2{color:#062a6b;font-size:21px;margin:0 0 18px}
+#tela-apoio h2:after{content:"";display:block;width:52px;height:4px;background:#ffdf00;border-radius:4px;margin-top:6px}
+#tela-apoio label{display:block;font-weight:bold;color:#123;font-size:14px;margin:14px 0 6px}
+#tela-apoio .campo56{display:flex;align-items:center;gap:10px;background:#fff;border:1.5px solid #d7e6f7;border-radius:14px;padding:6px 10px 6px 6px}
+#tela-apoio .campo56 span{background:#e5f6e9;border-radius:10px;width:38px;height:38px;display:flex;align-items:center;justify-content:center;font-size:19px;flex:none}
+#tela-apoio input,#tela-apoio select{border:0;outline:0;width:100%;font-size:16px;background:transparent;padding:9px 0}
+#tela-apoio .linha56{display:flex;gap:10px}
+#tela-apoio .linha56>div{flex:1;min-width:0}
+#tela-apoio .linha56 .maior{flex:1.7}
+#tela-apoio .ajuda{font-size:13px;color:#456;margin:7px 0 0}
+#tela-apoio .declaracao{display:flex;gap:10px;align-items:flex-start;background:#f4f9ff;border:1.5px solid #d7e6f7;border-radius:14px;padding:13px;margin-top:18px;font-size:14px}
+#tela-apoio .declaracao input{width:22px;height:22px;flex:none}
+#tela-apoio .aviso56{background:#fff6cf;border:1.5px solid #ffdf00;border-radius:14px;padding:13px;margin-top:14px;font-size:14px}
+#tela-apoio .btn56{width:100%;background:#ffdf00;color:#062a6b;border:0;border-radius:16px;padding:17px;font-size:19px;font-weight:900;margin-top:18px;box-shadow:0 5px 0 #d9bd00}
+#tela-apoio #msg{text-align:center;font-weight:bold;color:#b00020}
+#tela-apoio .como{background:#eef6ff;border-radius:16px;padding:16px;margin-top:20px}
+#tela-apoio .como h3{color:#062a6b;margin:0 0 12px}
+#tela-apoio .item{display:flex;gap:11px;margin-top:14px}
+#tela-apoio .num{background:#0b4db3;color:#fff;width:27px;height:27px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:bold;flex:none}
+#tela-apoio .item p{margin:3px 0 0;color:#345;font-size:14px}
+#tela-apoio .privacidade{text-align:center;color:#456;font-size:13px;margin:16px 4px 0}
+</style>
 
-  <div class="cartao-etitulo">
-    <svg class="escudo" viewBox="0 0 24 24" fill="none" stroke="#0057d9" stroke-width="1.7"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>
-    <div><div class="txt1">Validação pelo aplicativo</div><div class="txt2">e-Título 🇧🇷</div></div>
-    <div class="cel">e-Título<br>🇧🇷</div>
+<div class="topo56">
+  <div class="logo56">VOTO<b>56</b></div>
+  <h1>Apoie a criação do partido</h1>
+  <p>Preencha seus dados e confirme seu apoio.</p>
+</div>
+
+<div id="aviso-coletor"></div>
+
+<form id="form" class="caixa56">
+  <h2>Seus dados</h2>
+
+  <label for="nome">Nome completo igual ao título</label>
+  <div class="campo56"><span>👤</span><input id="nome" required autocomplete="name" placeholder="Seu nome completo"></div>
+  <p class="ajuda"><a href="https://www.tse.jus.br/servicos-eleitorais/autoatendimento-eleitoral" target="_blank">Não sabe como tá seu nome no TSE? Consultar</a></p>
+
+  <label for="titulo">Número do título de eleitor</label>
+  <div class="campo56"><span>🪪</span><input id="titulo" required inputmode="numeric" placeholder="0000 0000 0000"></div>
+
+  <div class="linha56">
+    <div>
+      <label for="uf">UF</label>
+      <div class="campo56"><span>📍</span><select id="uf" required></select></div>
+    </div>
+    <div class="maior">
+      <label for="municipio">Município onde vota</label>
+      <div class="campo56"><span>🏙️</span><select id="municipio" required disabled><option value="">Escolha a UF</option></select></div>
+    </div>
   </div>
 
-  <div class="pilulas">
-    <div class="pilula verde">✓ 1 Dados</div>
-    <div class="ligacao"></div>
-    <div class="pilula azul"><span class="bola">2</span>Validação e-Título</div>
+  <div class="linha56">
+    <div>
+      <label for="zona">Zona eleitoral</label>
+      <div class="campo56"><span>🗳️</span><input id="zona" required inputmode="numeric" maxlength="3" placeholder="Ex.: 145"></div>
+    </div>
+    <div class="maior">
+      <label for="celular">WhatsApp</label>
+      <div class="campo56"><span>📱</span><input id="celular" required inputmode="tel" placeholder="(XX) XXXXX-XXXX"></div>
+    </div>
   </div>
+  <p class="ajuda">A zona tá na tela inicial do e-Título, logo abaixo do seu nome.</p>
 
-  <form id="form" class="caixa">
-    <label for="nome">Nome completo igual ao título</label>
-    <input id="nome" required autocomplete="name">
-    <p class="ajuda"><a href="https://www.tse.jus.br/servicos-eleitorais/autoatendimento-eleitoral" target="_blank">Não sabe como tá seu nome no TSE? Consultar</a></p>
+  <div class="declaracao">
+    <input type="checkbox" id="declaro" required>
+    <span>Declaro que meu título tá regular e não sou filiado a outro partido.</span>
+  </div>
+  <p class="ajuda">Na dúvida? No e-Título, emita a <b>Certidão de Filiação Partidária</b>. Se deu "não filiado", tá pronto pra apoiar. <a href="https://www.tse.jus.br/servicos-eleitorais/aplicativos-justica-eleitoral" target="_blank">Baixar o e-Título</a></p>
 
-    <label for="titulo">Número do título</label>
-    <input id="titulo" required inputmode="numeric" placeholder="0000 0000 0000">
+  <div class="aviso56">⚠️ <b>Não gere o código ainda.</b> Ele dura só 30 segundos. A equipe chama no seu WhatsApp e pede na hora certa.</div>
 
-    <div class="linha">
-      <div class="cidade">
-        <label for="municipio">Município onde vota</label>
-        <select id="municipio" required disabled><option value="">Escolha a UF ao lado</option></select>
-      </div>
-      <div class="uf">
-        <label for="uf">UF</label>
-        <select id="uf" required></select>
-      </div>
-    </div>
-    <label for="zona">Zona eleitoral</label>
-    <input id="zona" required inputmode="numeric" maxlength="3" placeholder="Ex.: 145">
-    <p class="ajuda">Tá na tela inicial do e-Título, logo abaixo do seu nome.</p>
+  <button class="btn56" id="btn" type="submit"><span id="btn-txt">Quero apoiar</span> →</button>
+  <p id="msg"></p>
 
-    <label for="celular">Celular WhatsApp</label>
-    <input id="celular" required inputmode="tel" placeholder="(XX)XXXXX XXXX">
+  <div class="como">
+    <h3>ℹ️ Como validar no e-Título</h3>
+    <div class="item"><div class="num">1</div><div><b>📱 Abra o aplicativo e-Título</b><p>Baixe ou abra o app e-Título no seu celular (TSE).</p></div></div>
+    <div class="item"><div class="num">2</div><div><b>🔢 Não gere o código ainda</b><p>Ele dura só 30 segundos. A equipe chama no seu WhatsApp e pede na hora certa. Senha, nunca: só o código gerado no e-Título.</p></div></div>
+    <div class="item"><div class="num">3</div><div><b>✅ Confirme o apoio</b><p>Toque em "Quero apoiar" pra enviar seus dados e aguardar a equipe.</p></div></div>
+  </div>
+</form>
 
-    <div class="declaracao">
-      <input type="checkbox" id="declaro" required>
-      <span>Declaro que meu título tá regular e não sou filiado a outro partido.</span>
-    </div>
-    <p class="ajuda">Na dúvida? No e-Título, emita a <b>Certidão de Filiação Partidária</b>. Se deu "não filiado", tá pronto pra apoiar. <a href="https://www.tse.jus.br/servicos-eleitorais/aplicativos-justica-eleitoral" target="_blank">Baixar o e-Título</a></p>
-
-    <div class="como">
-      <h3><span class="info">i</span>Como validar no e-Título</h3>
-      <p class="intro">Siga os passos abaixo:</p>
-      <div class="item"><div class="num">1</div><div class="icone-passo">📱</div><div><b>Abra o aplicativo e-Título</b><p>Baixe ou abra o app e-Título no seu celular (TSE).</p></div></div>
-      <div class="item"><div class="num">2</div><div class="icone-passo">🔢</div><div><b>Não gere o código ainda</b><p>Ele dura só 30 segundos. A equipe chama no seu WhatsApp e pede na hora certa. Senha, nunca: só o código gerado no e-Título.</p></div></div>
-      <div class="item"><div class="num">3</div><div class="icone-passo">✅</div><div><b>Confirme o apoio</b><p>Toque em "Confirmar apoio" pra enviar seus dados e aguardar a equipe.</p></div></div>
-    </div>
-
-    <button class="btn-cta" id="btn" type="submit" style="margin-top:22px">
-      <span class="lado">🛡️</span><strong id="btn-txt">Confirmar apoio</strong><span class="lado">→</span>
-    </button>
-    <p id="msg"></p>
-  </form>
-  <p class="privacidade">🛡️ Seus dados são usados <b>apenas</b> para validar seu apoio ao VOTO56. 🔒</p>
+<p class="privacidade">🛡️ Seus dados são usados <b>apenas</b> para validar seu apoio ao VOTO56. 🔒</p>
 </section>
 
 <!-- RECEBIDO E MURAL -->
@@ -403,7 +435,7 @@
     const aviso = document.createElement('div');
     aviso.textContent = 'Você foi convidado por: ' + coletor;
     aviso.style.cssText = 'background:#0b3d91;color:#fff;padding:10px 14px;border-radius:10px;margin:10px;font-weight:bold;text-align:center';
-    document.getElementById('tela-apoio').prepend(aviso);
+       document.getElementById('aviso-coletor').prepend(aviso);
   }
 
   function irPara(nome) {
