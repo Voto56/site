@@ -638,42 +638,63 @@ async function carregarNacional() {
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
 </script>
    <script>
+<script>
 // Botão "Instalar o app"
 (function () {
   const instalado = window.matchMedia("(display-mode: standalone)").matches
+                 || window.matchMedia("(display-mode: minimal-ui)").matches
                  || window.navigator.standalone === true;
-  if (instalado) return; // já tá instalado, nem mostra
+  if (instalado) return;
+  if (localStorage.getItem("voto56_instalar_fechado")) return;
+
+  const caixa = document.createElement("div");
+  caixa.style.cssText = "position:fixed;right:14px;bottom:86px;z-index:99;"
+    + "display:flex;align-items:center;gap:4px;background:#0a7a42;color:#fff;"
+    + "border-radius:999px;padding:6px 6px 6px 16px;"
+    + "box-shadow:0 6px 20px rgba(0,0,0,.25);font-family:system-ui,sans-serif";
 
   const btn = document.createElement("button");
-  btn.textContent = "📲 Instalar o app VOTO56";
-  btn.style.cssText = "position:fixed;left:16px;right:16px;bottom:16px;z-index:99;"
-    + "padding:16px;font-size:17px;font-weight:700;border:0;border-radius:16px;"
-    + "background:#0a7a42;color:#fff;box-shadow:0 6px 20px rgba(0,0,0,.25);cursor:pointer";
-  document.body.appendChild(btn);
+  btn.textContent = "📲 Instalar o app";
+  btn.style.cssText = "background:none;border:0;color:#fff;font-size:15px;"
+    + "font-weight:700;cursor:pointer;padding:6px 2px";
+
+  const fechar = document.createElement("button");
+  fechar.textContent = "×";
+  fechar.style.cssText = "background:rgba(255,255,255,.2);border:0;color:#fff;"
+    + "width:28px;height:28px;border-radius:50%;font-size:17px;cursor:pointer;line-height:1";
+
+  fechar.addEventListener("click", () => {
+    localStorage.setItem("voto56_instalar_fechado", "1");
+    caixa.remove();
+  });
+
+  caixa.appendChild(btn);
+  caixa.appendChild(fechar);
+  document.body.appendChild(caixa);
 
   let convite = null;
   window.addEventListener("beforeinstallprompt", e => {
     e.preventDefault();
-    convite = e; // Android/Chrome: guarda o convite oficial
+    convite = e;
   });
 
   btn.addEventListener("click", async () => {
     if (convite) {
       convite.prompt();
       const r = await convite.userChoice;
-      if (r.outcome === "accepted") btn.remove();
+      if (r.outcome === "accepted") caixa.remove();
       convite = null;
     } else {
-      // iPhone (e quem o navegador não ofereceu): ensina o caminho manual
       alert("Pra instalar:\n\n"
         + "iPhone: toca em Compartilhar (o quadradinho com a seta pra cima) "
         + "e depois em \"Adicionar à Tela de Início\".\n\n"
         + "Android: toca nos três pontinhos do navegador "
-        + "e depois em \"Instalar aplicativo\".");
+        + "e depois em \"Instalar aplicativo\".\n\n"
+        + "Computador: clica no ícone de instalar na barra de endereço.");
     }
   });
 
-  window.addEventListener("appinstalled", () => btn.remove());
+  window.addEventListener("appinstalled", () => caixa.remove());
 })();
 </script>
 </body>
