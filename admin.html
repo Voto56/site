@@ -33,12 +33,23 @@ button.apagar{background:#c0392b;width:auto;padding:8px 14px}button.cinza{backgr
 <input id="a_email" placeholder="E-mail">
 <input id="a_uf" placeholder="UF onde vota, ex: PR">
 <input id="a_municipio" placeholder="Município onde vota, ex: Curitiba">
-<select id="a_papel">
+<select id="a_cargo">
 <option value="apoiador">Apoiador</option>
-<option value="coordenador_municipio">Coordenador de município</option>
-<option value="coordenador_estado">Coordenador de estado</option>
-<option value="coordenador_nacional">Coordenador nacional</option>
-<option value="admin">Administrador</option>
+<option value="filiado">Filiado</option>
+<option value="coordenador">Coordenador</option>
+<option value="presidente">Presidente</option>
+<option value="vice">Vice</option>
+<option value="tesoureiro">Tesoureiro</option>
+<option value="secretario">Secretário</option>
+<option value="ordem_139">Ordem 139</option>
+<option value="admin_master">Admin master</option>
+</select>
+<select id="a_esfera">
+<option value="">Sem esfera</option>
+<option value="zonal">Zonal</option>
+<option value="municipal">Municipal</option>
+<option value="estadual">Estadual</option>
+<option value="nacional">Nacional</option>
 </select>
 <input id="a_poder_uf" placeholder="Poder vale em qual UF? ex: PR">
 <input id="a_poder_municipio" placeholder="Poder vale em qual município? Vazio = todos">
@@ -101,10 +112,13 @@ async function apoiadores(){
  $("listaApoiadores").innerHTML=error?error.message:data.map(p=>`
  <div class="item"><b>${p.nome_completo||"Sem nome"}</b><br>
  <small>${p.municipio_vota||""} ${p.uf||""} | ${p.celular||""} | ${p.status||""}</small><br>
- <small>Poder: ${p.papel||"apoiador"} ${p.poder_uf||""} ${p.poder_municipio||"(todos os municípios)"}</small>
- <select onchange="mudarPapel('${p.id}',this.value)">
- ${["apoiador","coordenador_municipio","coordenador_estado","coordenador_nacional","admin"].map(r=>`<option value="${r}" ${p.papel===r?"selected":""}>${r}</option>`).join("")}
- </select>
+<small>Cargo: ${p.cargo||"apoiador"} ${p.esfera||""} ${p.poder_uf||""} ${p.poder_municipio||"(todos os municípios)"}</small>
+<select onchange="mudarCargo('${p.id}','cargo',this.value)">
+${["apoiador","filiado","coordenador","presidente","vice","tesoureiro","secretario","ordem_139","admin_master"].map(r=>`<option value="${r}" ${p.cargo===r?"selected":""}>${r}</option>`).join("")}
+</select>
+<select onchange="mudarCargo('${p.id}','esfera',this.value)">
+${["","zonal","municipal","estadual","nacional"].map(r=>`<option value="${r}" ${(p.esfera||"")===r?"selected":""}>${r||"sem esfera"}</option>`).join("")}
+</select>
  <button class="apagar" onclick="apagar('apoiadores','${p.id}')">Tirar</button></div>`).join("");
 }
 async function addApoiador(){
@@ -112,15 +126,15 @@ async function addApoiador(){
  const {error}=await sb.from("apoiadores").insert({
   nome_completo:$("a_nome").value, celular:$("a_celular").value, email:$("a_email").value,
   uf:uf, estado:uf, municipio_vota:mun, municipio:mun,
-  papel:$("a_papel").value, poder_uf:$("a_poder_uf").value.toUpperCase()||null,
+cargo:$("a_cargo").value, esfera:$("a_esfera").value||null, poder_uf:$("a_poder_uf").value.toUpperCase()||null,
   poder_municipio:$("a_poder_municipio").value||null,
   aparece_mural:$("a_mural").checked, status:"recebido"
  });
  alert(error?error.message:"Pessoa adicionada"); apoiadores();
 }
-async function mudarPapel(id,papel){
- const {error}=await sb.from("apoiadores").update({papel}).eq("id",id);
- alert(error?error.message:"Poder atualizado"); apoiadores();
+async function mudarCargo(id,campo,valor){
+ const {error}=await sb.from("apoiadores").update({[campo]:valor||null}).eq("id",id);
+ alert(error?error.message:"Cargo atualizado"); apoiadores();
 }
 async function estados(){
  const {data}=await sb.from("estados").select("*").order("uf");
