@@ -6,16 +6,32 @@
 <title>Painel VOTO56</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-body{font-family:Arial,sans-serif;background:#f4f6f4;margin:0;padding:16px;color:#122}
-h1{color:#0a7a2f}.card{background:#fff;border-radius:14px;padding:16px;margin:14px 0;box-shadow:0 2px 8px #0002}
-input,select,textarea,button{width:100%;padding:12px;margin:6px 0;border-radius:10px;border:1px solid #ccc;font-size:16px;box-sizing:border-box}
+*{box-sizing:border-box}body{font-family:Arial,sans-serif;background:#07130c;margin:0;color:#eafff1;padding-bottom:84px}
+.topo{position:sticky;top:0;background:#0a7a2f;padding:16px;z-index:5;box-shadow:0 4px 16px #0008}
+.topo h1{margin:0;font-size:24px}.topo small{opacity:.85}
+main{padding:14px;max-width:900px;margin:auto}
+.card{background:#102419;border:1px solid #1f4d30;border-radius:18px;padding:16px;margin:14px 0;box-shadow:0 4px 14px #0006}
+input,select,textarea,button{width:100%;padding:12px;margin:6px 0;border-radius:12px;border:1px solid #2c5c3c;font-size:16px;background:#0b1d12;color:#eafff1}
 button{background:#0a7a2f;color:#fff;border:0;font-weight:bold;cursor:pointer}
-button.apagar{background:#c0392b;width:auto;padding:8px 14px}button.cinza{background:#555}
-.item{border-bottom:1px solid #eee;padding:10px 0}small{color:#666}
+button.apagar{background:#c0392b;width:auto;padding:8px 14px}button.cinza{background:#37473d}button.mini{width:auto;padding:8px 14px}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kpi{background:linear-gradient(145deg,#0a7a2f,#064d1d);border-radius:18px;padding:16px}
+.kpi b{font-size:32px;display:block}.kpi span{opacity:.9;font-size:14px}
+.item{border-bottom:1px solid #1f4d30;padding:12px 0}small{color:#a9cbb4}
+.barra{height:12px;background:#0b1d12;border-radius:99px;overflow:hidden}.barra i{display:block;height:100%;background:#2ee06f}
+.linha{display:flex;justify-content:space-between;gap:10px;align-items:center;margin:8px 0}
+.grafico{display:flex;align-items:end;gap:5px;height:130px;margin-top:14px}
+.coluna{flex:1;background:#2ee06f;border-radius:8px 8px 0 0;min-height:4px;position:relative}
+.coluna span{position:absolute;top:-22px;left:50%;transform:translateX(-50%);font-size:11px}
+.menu{position:fixed;bottom:0;left:0;right:0;background:#0b1d12;border-top:1px solid #1f4d30;display:grid;grid-template-columns:repeat(5,1fr);z-index:9}
+.menu button{background:none;border-radius:0;margin:0;padding:12px 2px;font-size:12px}.menu button.ativo{background:#0a7a2f}
+.oculto{display:none}.medalha{font-size:22px}
+@media(min-width:700px){.kpis{grid-template-columns:repeat(4,1fr)}}
 </style>
 </head>
 <body>
-<h1>VOTO56 Painel</h1>
+<div class="topo"><h1>🟢 VOTO56</h1><small>Painel Admin Master</small></div>
+<main>
 <div class="card" id="loginBox">
 <h2>Entrar</h2>
 <input id="email" type="email" value="voto56conta@gmail.com">
@@ -24,209 +40,140 @@ button.apagar{background:#c0392b;width:auto;padding:8px 14px}button.cinza{backgr
 </div>
 
 <div id="painel" style="display:none">
+<section id="aba-inicio">
+<div class="kpis">
+<div class="kpi"><b id="kTotal">0</b><span>Total de cadastros</span></div>
+<div class="kpi"><b id="kHoje">0</b><span>Hoje</span></div>
+<div class="kpi"><b id="kSemana">0</b><span>Últimos 7 dias</span></div>
+<div class="kpi"><b id="kMes">0</b><span>Este mês</span></div>
+</div>
+<div class="card"><h2>📈 Crescimento, últimos 14 dias</h2><div class="grafico" id="grafico"></div></div>
+<div class="card"><h2>🎯 Meta</h2><div class="linha"><span id="metaTexto"></span><button class="mini" onclick="mudarMeta()">Mudar meta</button></div><div class="barra"><i id="metaBarra"></i></div></div>
+<div class="card"><h2>🗺️ Cadastros por estado</h2><div id="porEstado"></div></div>
+<div class="card"><h2>🏆 Ranking de coletores</h2><div id="ranking"></div></div>
+<div class="card"><h2>🕘 Últimos cadastros</h2><div id="ultimos"></div></div>
 <button class="cinza" onclick="sair()">Sair</button>
+</section>
 
-<div class="card">
-<h2>Adicionar apoiador</h2>
-<input id="a_nome" placeholder="Nome completo">
-<input id="a_celular" placeholder="Celular / WhatsApp">
-<input id="a_email" placeholder="E-mail">
-<input id="a_uf" placeholder="UF onde vota, ex: PR">
+<section id="aba-pessoas" class="oculto">
+<div class="card"><h2>👥 Apoiadores</h2>
+<input id="busca" placeholder="Buscar nome, celular, cidade..." oninput="renderApoiadores()">
+<select id="filtroUF" onchange="renderApoiadores()"><option value="">Todos os estados</option></select>
+<button onclick="exportarCSV()">⬇️ Baixar lista em Excel (CSV)</button>
+<div id="listaApoiadores"></div></div>
+</section>
+
+<section id="aba-add" class="oculto">
+<div class="card"><h2>➕ Adicionar apoiador</h2>
+<input id="a_nome" placeholder="Nome completo"><input id="a_celular" placeholder="Celular / WhatsApp">
+<input id="a_email" placeholder="E-mail"><input id="a_uf" placeholder="UF onde vota, ex: PR">
 <input id="a_municipio" placeholder="Município onde vota, ex: Curitiba">
-<select id="a_cargo">
-<option value="apoiador">Apoiador</option>
-<option value="filiado">Filiado</option>
-<option value="coordenador">Coordenador</option>
-<option value="presidente">Presidente</option>
-<option value="vice">Vice</option>
-<option value="tesoureiro">Tesoureiro</option>
-<option value="secretario">Secretário</option>
-<option value="ordem_139">Ordem 139</option>
-<option value="admin_master">Admin master</option>
-</select>
-<select id="a_esfera">
-<option value="">Sem esfera</option>
-<option value="zonal">Zonal</option>
-<option value="municipal">Municipal</option>
-<option value="estadual">Estadual</option>
-<option value="nacional">Nacional</option>
-</select>
+<select id="a_cargo"><option value="apoiador">Apoiador</option><option value="filiado">Filiado</option><option value="coordenador">Coordenador</option><option value="presidente">Presidente</option><option value="vice">Vice</option><option value="tesoureiro">Tesoureiro</option><option value="secretario">Secretário</option><option value="ordem_139">Ordem 139</option><option value="admin_master">Admin master</option></select>
+<select id="a_esfera"><option value="">Sem esfera</option><option value="zonal">Zonal</option><option value="municipal">Municipal</option><option value="estadual">Estadual</option><option value="nacional">Nacional</option></select>
 <input id="a_poder_uf" placeholder="Poder vale em qual UF? ex: PR">
 <input id="a_poder_municipio" placeholder="Poder vale em qual município? Vazio = todos">
 <label><input type="checkbox" id="a_mural" style="width:auto"> Aparece no mural</label>
-<button onclick="addApoiador()">Adicionar pessoa</button>
-</div>
+<button onclick="addApoiador()">Adicionar pessoa</button></div>
+</section>
 
-<div class="card"><h2>Apoiadores</h2><div id="listaApoiadores"></div></div>
+<section id="aba-locais" class="oculto">
+<div class="card"><h2>🗺️ Criar estado</h2><input id="e_uf" placeholder="UF, ex: PR"><input id="e_nome" placeholder="Nome, ex: Paraná"><button onclick="addEstado()">Criar estado</button><div id="listaEstados"></div></div>
+<div class="card"><h2>🏙️ Criar município</h2><input id="m_uf" placeholder="UF, ex: PR"><input id="m_nome" placeholder="Município, ex: Curitiba"><button onclick="addMunicipio()">Criar município</button><div id="listaMunicipios"></div></div>
+</section>
 
-<div class="card">
-<h2>Criar estado</h2>
-<input id="e_uf" placeholder="UF, ex: PR">
-<input id="e_nome" placeholder="Nome, ex: Paraná">
-<button onclick="addEstado()">Criar estado</button>
-<div id="listaEstados"></div>
-</div>
-
-<div class="card">
-<h2>Criar município</h2>
-<input id="m_uf" placeholder="UF, ex: PR">
-<input id="m_nome" placeholder="Município, ex: Curitiba">
-<button onclick="addMunicipio()">Criar município</button>
-<div id="listaMunicipios"></div>
-</div>
-
-<div class="card">
-<h2>Enviar notificação no app</h2>
-<input id="n_titulo" placeholder="Título do aviso">
-<textarea id="n_msg" placeholder="Mensagem"></textarea>
-<input id="n_uf" placeholder="Só pra qual UF? Vazio = todos">
-<input id="n_municipio" placeholder="Só pra qual município? Vazio = todos">
-<input id="n_link" placeholder="Link do botão, opcional">
-<input id="n_botao" placeholder="Texto do botão, opcional">
-<label><input type="checkbox" id="n_fixada" style="width:auto"> Fixar no topo</label>
- <label><input type="checkbox" id="n_vibrar" style="width:auto"> Vibrar o selo</label><br>
+<section id="aba-avisos" class="oculto">
+<div class="card"><h2>📣 Enviar notificação no app</h2>
+<input id="n_titulo" placeholder="Título do aviso"><textarea id="n_msg" placeholder="Mensagem"></textarea>
+<input id="n_uf" placeholder="Só pra qual UF? Vazio = todos"><input id="n_municipio" placeholder="Só pra qual município? Vazio = todos">
+<input id="n_link" placeholder="Link do botão, opcional"><input id="n_botao" placeholder="Texto do botão, opcional">
+<label><input type="checkbox" id="n_fixada" style="width:auto"> Fixar no topo</label><br>
+<label><input type="checkbox" id="n_vibrar" style="width:auto"> Vibrar o selo</label><br>
 <label><input type="checkbox" id="n_importante" style="width:auto"> Extrema importância (abre na tela)</label>
-<button onclick="addNotificacao()">Publicar aviso</button>
-<div id="listaNotificacoes"></div>
+<button onclick="addNotificacao()">Publicar aviso</button><div id="listaNotificacoes"></div></div>
+</section>
 </div>
-</div>
+</main>
+
+<nav class="menu" id="menu" style="display:none">
+<button class="ativo" onclick="aba('inicio',this)">🏠<br>Início</button>
+<button onclick="aba('pessoas',this)">👥<br>Pessoas</button>
+<button onclick="aba('add',this)">➕<br>Adicionar</button>
+<button onclick="aba('locais',this)">🗺️<br>Locais</button>
+<button onclick="aba('avisos',this)">📣<br>Avisos</button>
+</nav>
 
 <script>
 const sb=supabase.createClient("https://kyhkhupsyoxxnzwqqhad.supabase.co","sb_publishable_o2bEI_71MI5SWDoGZIQYvg_E_vORb0P");
-const $=id=>document.getElementById(id);
-
-async function entrar(){
- const {error}=await sb.auth.signInWithPassword({email:$("email").value,password:$("senha").value});
- if(error){$("erro").textContent="Não entrou: "+error.message;return;}
- mostrar();
+const $=id=>document.getElementById(id); let pessoas=[];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const dataDe=p=>new Date(p.created_at||p.criado_em||0);
+function aba(nome,btn){["inicio","pessoas","add","locais","avisos"].forEach(a=>$("aba-"+a).classList.toggle("oculto",a!==nome));document.querySelectorAll(".menu button").forEach(b=>b.classList.remove("ativo"));btn.classList.add("ativo");window.scrollTo(0,0)}
+async function entrar(){const{error}=await sb.auth.signInWithPassword({email:$("email").value,password:$("senha").value});if(error){$("erro").textContent="Não entrou: "+error.message;return}mostrar()}
+async function sair(){await sb.auth.signOut();location.reload()}
+async function mostrar(){const{data}=await sb.auth.getSession();if(!data.session)return;$("loginBox").style.display="none";$("painel").style.display="block";$("menu").style.display="grid";carregarTudo()}
+function carregarTudo(){apoiadores();estados();municipios();notificacoes()}
+async function apoiadores(){const{data,error}=await sb.from("apoiadores").select("*").order("created_at",{ascending:false});if(error){alert(error.message);return}pessoas=data||[];dashboard();renderApoiadores()}
+function dashboard(){
+ const hoje=new Date();hoje.setHours(0,0,0,0);
+ $("kTotal").textContent=pessoas.length;
+ $("kHoje").textContent=pessoas.filter(p=>dataDe(p)>=hoje).length;
+ $("kSemana").textContent=pessoas.filter(p=>dataDe(p)>=new Date(Date.now()-7*864e5)).length;
+ $("kMes").textContent=pessoas.filter(p=>{const d=dataDe(p),n=new Date();return d.getMonth()===n.getMonth()&&d.getFullYear()===n.getFullYear()}).length;
+ const dias=[...Array(14)].map((_,i)=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-(13-i));return{d,n:pessoas.filter(p=>dataDe(p).toDateString()===d.toDateString()).length}});
+ const max=Math.max(1,...dias.map(x=>x.n));
+ $("grafico").innerHTML=dias.map(x=>`<div class="coluna" style="height:${Math.max(4,x.n/max*100)}%"><span>${x.n||""}</span></div>`).join("");
+ const meta=+localStorage.getItem("meta56")||1000,perc=Math.min(100,pessoas.length/meta*100);
+ $("metaTexto").textContent=`${pessoas.length} de ${meta} (${perc.toFixed(0)}%)`;$("metaBarra").style.width=perc+"%";
+ const porUF={};pessoas.forEach(p=>{const uf=(p.uf||"Sem UF").toUpperCase();porUF[uf]=(porUF[uf]||0)+1});
+ const ufs=Object.entries(porUF).sort((a,b)=>b[1]-a[1]),mUF=Math.max(1,...ufs.map(x=>x[1]));
+ $("porEstado").innerHTML=ufs.map(([uf,n])=>`<div class="linha"><b>${esc(uf)}</b><span>${n}</span></div><div class="barra"><i style="width:${n/mUF*100}%"></i></div>`).join("")||"<small>Nenhum cadastro ainda</small>";
+ $("filtroUF").innerHTML='<option value="">Todos os estados</option>'+ufs.map(([uf])=>`<option>${esc(uf)}</option>`).join("");
+ const col={};pessoas.forEach(p=>{const c=p.coletor||p.indicado_por||p.origem||p.coletor_nome;if(c)col[c]=(col[c]||0)+1});
+ const rank=Object.entries(col).sort((a,b)=>b[1]-a[1]).slice(0,10),med=["🥇","🥈","🥉"];
+ $("ranking").innerHTML=rank.map(([c,n],i)=>`<div class="linha"><span><span class="medalha">${med[i]||"•"}</span> ${esc(c)}</span><b>${n}</b></div>`).join("")||"<small>Ainda não há coletor gravado nos cadastros</small>";
+ $("ultimos").innerHTML=pessoas.slice(0,8).map(p=>`<div class="item"><b>${esc(p.nome_completo||"Sem nome")}</b><br><small>${esc(p.municipio_vota||"")} ${esc(p.uf||"")} | ${dataDe(p).toLocaleDateString("pt-BR")}</small></div>`).join("");
 }
-async function sair(){await sb.auth.signOut();location.reload();}
-async function mostrar(){
- const {data}=await sb.auth.getSession(); if(!data.session)return;
- $("loginBox").style.display="none";$("painel").style.display="block";carregarTudo();
+function mudarMeta(){const m=prompt("Qual é a meta de cadastros?",localStorage.getItem("meta56")||1000);if(m){localStorage.setItem("meta56",m);dashboard()}}
+function filtradas(){const q=$("busca").value.toLowerCase(),uf=$("filtroUF").value;return pessoas.filter(p=>(!uf||(p.uf||"").toUpperCase()===uf)&&JSON.stringify(p).toLowerCase().includes(q))}
+function renderApoiadores(){
+ $("listaApoiadores").innerHTML=filtradas().map(p=>`<div class="item"><b>${esc(p.nome_completo||"Sem nome")}</b><br>
+ <small>${esc(p.municipio_vota||"")} ${esc(p.uf||"")} | ${esc(p.celular||"")} | ${esc(p.status||"")}</small><br>
+ <small>Cargo: ${esc(p.cargo||"apoiador")} ${esc(p.esfera||"")} ${esc(p.poder_uf||"")} ${esc(p.poder_municipio||"(todos os municípios)")}</small>
+ <select onchange="mudarCargo('${p.id}','cargo',this.value)">${["apoiador","filiado","coordenador","presidente","vice","tesoureiro","secretario","ordem_139","admin_master"].map(r=>`<option value="${r}" ${p.cargo===r?"selected":""}>${r}</option>`).join("")}</select>
+ <select onchange="mudarCargo('${p.id}','esfera',this.value)">${["","zonal","municipal","estadual","nacional"].map(r=>`<option value="${r}" ${(p.esfera||"")===r?"selected":""}>${r||"sem esfera"}</option>`).join("")}</select>
+ <button class="apagar" onclick="apagar('apoiadores','${p.id}')">Tirar</button></div>`).join("")||"<p>Ninguém encontrado.</p>";
 }
-function carregarTudo(){apoiadores();estados();municipios();notificacoes();}
-
-async function apoiadores(){
- const {data,error}=await sb.from("apoiadores").select("*").order("created_at",{ascending:false});
- $("listaApoiadores").innerHTML=error?error.message:data.map(p=>`
- <div class="item"><b>${p.nome_completo||"Sem nome"}</b><br>
- <small>${p.municipio_vota||""} ${p.uf||""} | ${p.celular||""} | ${p.status||""}</small><br>
-<small>Cargo: ${p.cargo||"apoiador"} ${p.esfera||""} ${p.poder_uf||""} ${p.poder_municipio||"(todos os municípios)"}</small>
-<select onchange="mudarCargo('${p.id}','cargo',this.value)">
-${["apoiador","filiado","coordenador","presidente","vice","tesoureiro","secretario","ordem_139","admin_master"].map(r=>`<option value="${r}" ${p.cargo===r?"selected":""}>${r}</option>`).join("")}
-</select>
-<select onchange="mudarCargo('${p.id}','esfera',this.value)">
-${["","zonal","municipal","estadual","nacional"].map(r=>`<option value="${r}" ${(p.esfera||"")===r?"selected":""}>${r||"sem esfera"}</option>`).join("")}
-</select>
- <button class="apagar" onclick="apagar('apoiadores','${p.id}')">Tirar</button></div>`).join("");
+function exportarCSV(){
+ const linhas=[["Nome","Celular","Email","UF","Municipio","Cargo","Status","Data"],...filtradas().map(p=>[p.nome_completo,p.celular,p.email,p.uf,p.municipio_vota,p.cargo,p.status,dataDe(p).toLocaleDateString("pt-BR")])];
+ const csv="\ufeff"+linhas.map(l=>l.map(v=>`"${String(v??"").replace(/"/g,'""')}"`).join(";")).join("\n");
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="voto56-cadastros.csv";a.click();
 }
-async function addApoiador(){
- const uf=$("a_uf").value.toUpperCase(), mun=$("a_municipio").value;
- const {error}=await sb.from("apoiadores").insert({
-  nome_completo:$("a_nome").value, celular:$("a_celular").value, email:$("a_email").value,
-  uf:uf, estado:uf, municipio_vota:mun, municipio:mun,
-cargo:$("a_cargo").value, esfera:$("a_esfera").value||null, poder_uf:$("a_poder_uf").value.toUpperCase()||null,
-  poder_municipio:$("a_poder_municipio").value||null,
-  aparece_mural:$("a_mural").checked, status:"recebido"
- });
- alert(error?error.message:"Pessoa adicionada"); apoiadores();
+async function addApoiador(){const uf=$("a_uf").value.toUpperCase(),mun=$("a_municipio").value;const{error}=await sb.from("apoiadores").insert({nome_completo:$("a_nome").value,celular:$("a_celular").value,email:$("a_email").value,uf:uf,estado:uf,municipio_vota:mun,municipio:mun,cargo:$("a_cargo").value,esfera:$("a_esfera").value||null,poder_uf:$("a_poder_uf").value.toUpperCase()||null,poder_municipio:$("a_poder_municipio").value||null,aparece_mural:$("a_mural").checked,status:"recebido"});alert(error?error.message:"Pessoa adicionada");apoiadores()}
+async function mudarCargo(id,campo,valor){const{error}=await sb.from("apoiadores").update({[campo]:valor||null}).eq("id",id);alert(error?error.message:"Cargo atualizado");apoiadores()}
+async function estados(){const{data}=await sb.from("estados").select("*").order("uf");$("listaEstados").innerHTML=(data||[]).map(e=>`<div class="item"><b>${esc(e.uf)}</b> ${esc(e.nome)} <button class="apagar" onclick="apagar('estados','${e.id}')">Apagar</button></div>`).join("")}
+async function addEstado(){const{error}=await sb.from("estados").insert({uf:$("e_uf").value.toUpperCase(),nome:$("e_nome").value});alert(error?error.message:"Estado criado");estados()}
+async function municipios(){const{data}=await sb.from("municipios").select("*").order("uf");$("listaMunicipios").innerHTML=(data||[]).map(m=>`<div class="item"><b>${esc(m.nome)}</b> ${esc(m.uf)} <button class="apagar" onclick="apagar('municipios','${m.id}')">Apagar</button></div>`).join("")}
+async function addMunicipio(){const{error}=await sb.from("municipios").insert({uf:$("m_uf").value.toUpperCase(),nome:$("m_nome").value});alert(error?error.message:"Município criado");municipios()}
+async function notificacoes(){const{data}=await sb.from("notificacoes").select("*").order("id",{ascending:false});$("listaNotificacoes").innerHTML=(data||[]).map(n=>`<div class="item"><b>${esc(n.titulo)}</b><br><small>${esc(n.mensagem)} | ${esc(n.municipio||n.uf||"Todos")} | ${n.ativa?"Ativa":"Desligada"}</small><br><button class="mini" onclick="editar('${n.id}')">Editar</button> <button class="mini" onclick="republicar('${n.id}')">Republicar</button> <button class="apagar" onclick="apagar('notificacoes','${n.id}')">Apagar aviso</button></div>`).join("")}
+async function addNotificacao(){const{error}=await sb.from("notificacoes").insert({titulo:$("n_titulo").value,mensagem:$("n_msg").value,uf:$("n_uf").value.toUpperCase()||null,municipio:$("n_municipio").value||null,link:$("n_link").value||null,texto_botao:$("n_botao").value||null,fixada:$("n_fixada").checked,vibrar:$("n_vibrar").checked,importante:$("n_importante").checked,ativa:true});alert(error?error.message:"Aviso publicado no app");notificacoes()}
+async function editar(id){
+ const{data,error}=await sb.from("notificacoes").select("*").eq("id",id).single();if(error){alert(error.message);return}
+ const titulo=prompt("Título do aviso:",data.titulo||"");if(titulo===null)return;
+ const mensagem=prompt("Texto do aviso:",data.mensagem||"");if(mensagem===null)return;
+ const uf=prompt("UF (vazio = todo o Brasil):",data.uf||"");if(uf===null)return;
+ const municipio=prompt("Município (vazio = estado todo):",data.municipio||"");if(municipio===null)return;
+ const link=prompt("Link (pode deixar vazio):",data.link||"");if(link===null)return;
+ const texto_botao=prompt("Texto do botão (pode deixar vazio):",data.texto_botao||"");if(texto_botao===null)return;
+ const fixada=prompt("Fixada? sim ou nao:",data.fixada?"sim":"nao");if(fixada===null)return;
+ const vibrar=prompt("Vibrar o selo? sim ou nao:",data.vibrar?"sim":"nao");if(vibrar===null)return;
+ const importante=prompt("Extrema importância? sim ou nao:",data.importante?"sim":"nao");if(importante===null)return;
+ const ativa=prompt("Aviso ligado? sim ou nao:",data.ativa?"sim":"nao");if(ativa===null)return;
+ const sim=v=>v.trim().toLowerCase()==="sim";
+ const{error:e2}=await sb.from("notificacoes").update({titulo,mensagem,uf:uf.trim().toUpperCase()||null,municipio:municipio.trim()||null,link:link.trim()||null,texto_botao:texto_botao.trim()||null,fixada:sim(fixada),vibrar:sim(vibrar),importante:sim(importante),ativa:sim(ativa)}).eq("id",id);
+ alert(e2?e2.message:"Aviso editado!");notificacoes();
 }
-async function mudarCargo(id,campo,valor){
- const {error}=await sb.from("apoiadores").update({[campo]:valor||null}).eq("id",id);
- alert(error?error.message:"Cargo atualizado"); apoiadores();
-}
-async function estados(){
- const {data}=await sb.from("estados").select("*").order("uf");
- $("listaEstados").innerHTML=(data||[]).map(e=>`<div class="item"><b>${e.uf}</b> ${e.nome}
- <button class="apagar" onclick="apagar('estados','${e.id}')">Apagar</button></div>`).join("");
-}
-async function addEstado(){
- const {error}=await sb.from("estados").insert({uf:$("e_uf").value.toUpperCase(),nome:$("e_nome").value});
- alert(error?error.message:"Estado criado"); estados();
-}
-async function municipios(){
- const {data}=await sb.from("municipios").select("*").order("uf");
- $("listaMunicipios").innerHTML=(data||[]).map(m=>`<div class="item"><b>${m.nome}</b> ${m.uf}
- <button class="apagar" onclick="apagar('municipios','${m.id}')">Apagar</button></div>`).join("");
-}
-async function addMunicipio(){
- const {error}=await sb.from("municipios").insert({uf:$("m_uf").value.toUpperCase(),nome:$("m_nome").value});
- alert(error?error.message:"Município criado"); municipios();
-}
-async function notificacoes(){
- const {data}=await sb.from("notificacoes").select("*").order("id",{ascending:false});
- $("listaNotificacoes").innerHTML=(data||[]).map(n=>`<div class="item"><b>${n.titulo}</b><br>
- <small>${n.mensagem} | ${n.municipio||n.uf||"Todos"} | ${n.ativa?"Ativa":"Desligada"}</small><br>
- <button onclick="editar('${n.id}')" style="width:auto;padding:8px 14px">Editar</button>
- <button onclick="republicar('${n.id}')" style="width:auto;padding:8px 14px">Republicar</button>
- <button class="apagar" onclick="apagar('notificacoes','${n.id}')">Apagar aviso</button></div>`).join("");
-}
-async function addNotificacao(){
- const {error}=await sb.from("notificacoes").insert({
-  titulo:$("n_titulo").value,mensagem:$("n_msg").value,
-  uf:$("n_uf").value.toUpperCase()||null,municipio:$("n_municipio").value||null,
-  link:$("n_link").value||null,texto_botao:$("n_botao").value||null,
-fixada:$("n_fixada").checked,
-vibrar:$("n_vibrar").checked,
-importante:$("n_importante").checked,
-ativa:true
- });
- alert(error?error.message:"Aviso publicado no app"); notificacoes();
-}
- async function editar(id){
-  const {data,error} = await sb.from("notificacoes").select("*").eq("id",id).single();
-  if(error){alert(error.message);return;}
-  const titulo = prompt("Título do aviso:", data.titulo || "");
-  if(titulo === null) return;
-  const mensagem = prompt("Texto do aviso:", data.mensagem || "");
-  if(mensagem === null) return;
-  const uf = prompt("UF (vazio = todo o Brasil):", data.uf || "");
-  if(uf === null) return;
-  const municipio = prompt("Município (vazio = estado todo):", data.municipio || "");
-  if(municipio === null) return;
-  const link = prompt("Link (pode deixar vazio):", data.link || "");
-  if(link === null) return;
-  const texto_botao = prompt("Texto do botão (pode deixar vazio):", data.texto_botao || "");
-  if(texto_botao === null) return;
-  const fixada = prompt("Fixada? sim ou nao:", data.fixada ? "sim" : "nao");
-  if(fixada === null) return;
-  const vibrar = prompt("Vibrar o selo? sim ou nao:", data.vibrar ? "sim" : "nao");
-  if(vibrar === null) return;
-  const importante = prompt("Extrema importância, abre a tela? sim ou nao:", data.importante ? "sim" : "nao");
-  if(importante === null) return;
-  const ativa = prompt("Aviso ligado? sim ou nao:", data.ativa ? "sim" : "nao");
-  if(ativa === null) return;
-  const {error:e2} = await sb.from("notificacoes").update({
-    titulo, mensagem,
-    uf: uf.trim().toUpperCase() || null,
-    municipio: municipio.trim() || null,
-    link: link.trim() || null,
-    texto_botao: texto_botao.trim() || null,
-    fixada: fixada.trim().toLowerCase() === "sim",
-    vibrar: vibrar.trim().toLowerCase() === "sim",
-    importante: importante.trim().toLowerCase() === "sim",
-    ativa: ativa.trim().toLowerCase() === "sim"
-  }).eq("id",id);
-  alert(e2 ? e2.message : "Aviso editado!");
-  notificacoes();
-}
- async function republicar(id){
-  const {data,error} = await sb.from("notificacoes").select("*").eq("id",id).single();
-  if(error){alert(error.message);return;}
-  delete data.id;
-  delete data.criado_em;
-  delete data.created_at;
-  data.ativa = true;
-  const {error:e2} = await sb.from("notificacoes").insert(data);
-  alert(e2 ? e2.message : "Aviso republicado! Vai vibrar de novo pra todo mundo.");
-  notificacoes();
-}
-async function apagar(tabela,id){
- if(!confirm("Tem certeza?"))return;
- const {error}=await sb.from(tabela).delete().eq("id",id);
- alert(error?error.message:"Apagado"); carregarTudo();
-}
+async function republicar(id){const{data,error}=await sb.from("notificacoes").select("*").eq("id",id).single();if(error){alert(error.message);return}delete data.id;delete data.criado_em;delete data.created_at;data.ativa=true;const{error:e2}=await sb.from("notificacoes").insert(data);alert(e2?e2.message:"Aviso republicado!");notificacoes()}
+async function apagar(tabela,id){if(!confirm("Tem certeza?"))return;const{error}=await sb.from(tabela).delete().eq("id",id);alert(error?error.message:"Apagado");carregarTudo()}
 mostrar();
 </script>
 </body>
