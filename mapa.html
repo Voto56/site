@@ -29,12 +29,23 @@ const sb = window.supabase.createClient(
   "sb_publishable_o2bEI_71MI5SWDoGZIQYvg_E_vORb0P"
 );
 
-const MAPAS = [
-  { uf: "PR", municipio: "Curitiba", campoZona: "zona_eleit",
-    url: "https://geopr.iat.pr.gov.br/server/rest/services/Hosted/TRE_LOCAL_VOTACAO/FeatureServer/1/query"
-       + "?where=1%3D1&outFields=zona_eleit,num_eleito,num_locais&outSR=4326&f=geojson" }
-];
+// Curitiba tem o desenho das zonas. Os demais municípios do PR entram
+// com o contorno da cidade (IBGE) e a contagem por zona no balãozinho.
+const CURITIBA = { uf: "PR", municipio: "Curitiba", campoZona: "zona_eleit",
+  url: "https://geopr.iat.pr.gov.br/server/rest/services/Hosted/TRE_LOCAL_VOTACAO/FeatureServer/1/query"
+     + "?where=1%3D1&outFields=zona_eleit,num_eleito,num_locais&outSR=4326&f=geojson" };
 
+async function municipiosPR() {
+  const r = await (await fetch(
+    "https://servicodados.ibge.gov.br/api/v1/localidades/estados/PR/municipios?orderBy=nome")).json();
+  return r.filter(c => c.nome !== "Curitiba").map(c => ({
+    uf: "PR", municipio: c.nome, semZonas: true,
+    url: "https://servicodados.ibge.gov.br/api/v3/malhas/municipios/" + c.id
+       + "?formato=application/vnd.geo+json&qualidade=minima"
+  }));
+}
+
+// MT: o TRE-MT publica o estado todo, os municípios vêm do próprio serviço
 const MT_BASE = "https://tremtgis.tre-mt.jus.br/arcgis/rest/services/GIS/srv_zonas_areas_features/MapServer/2/query";
 async function municipiosMT() {
   const u = MT_BASE + "?where=1%3D1&outFields=no_mun_sed&returnDistinctValues=true"
@@ -85,24 +96,40 @@ async function carregar(item) {
 
 map.on("click", "zonas-fill", e => {
   const p = e.features[0].properties;
-  const zona = p[atual.campoZona];
-  let html = "<b>Zona " + zona + "</b> · " + atual.municipio + "/" + atual.uf
-           + "<br>Apoiadores VOTO56: <b>" + (porZona[parseInt(zona)] || 0) + "</b>";
-  if (p.num_eleito) html += "<br>Eleitores: " + Number(p.num_eleito).toLocaleString("pt-BR");
-  if (p.num_locais) html += "<br>Locais de votação: " + p.num_locais;
+  let html;
+  if (atual.semZonas) {
+    const zonas = Object.entries(porZona).sort((a, b) => a[0] - b[0]);
+    const total = zonas.reduce((s, z) => s + z[1], 0);
+    html = "<b>" + atual.municipio + "/" + atual.uf + "</b>"
+         + "<br>Apoiadores VOTO56: <b>" + total + "</b>"
+         + zonas.map(z => "<br>Zona " + z[0] + ": " + z[1]).join("");
+  } else {
+    const zona = p[atual.campoZona];
+    html = "<b>Zona " + zona + "</b> · " + atual.municipio + "/" + atual.uf
+         + "<br>Apoiadores VOTO56: <b>" + (porZona[parseInt(zona)] || 0) + "</b>";
+    if (p.num_eleito) html += "<br>Eleitores: " + Number(p.num_eleito).toLocaleString("pt-BR");
+    if (p.num_locais) html += "<br>Locais de votação: " + p.num_locais;
+  }
   new maplibregl.Popup().setLngLat(e.lngLat).setHTML(html).addTo(map);
 });
 
 const selUF = document.getElementById("uf");
 const selMun = document.getElementById("municipio");
-let catalogo = [...MAPAS];
+let catalogo = [CURITIBA];
 
-selUF.addEventListener("change", () => {
-  const lista = catalogo.filter(m => m.uf === selUF.value);
+function preencherMunicipios(uf, selecionar) {
+  const lista = catalogo.filter(m => m.uf === uf);
   selMun.innerHTML = '<option value="">Município</option>'
     + lista.map((m, i) => `<option value="${i}">${m.municipio}</option>`).join("");
   selMun.disabled = !lista.length;
-  selMun.dataset.uf = selUF.value;
+  selMun.dataset.uf = uf;
+  const i = lista.findIndex(m => m.municipio === selecionar);
+  if (i >= 0) selMun.value = String(i);
+  return lista;
+}
+
+selUF.addEventListener("change", () => {
+  const lista = preencherMunicipios(selUF.value);
   if (lista.length === 1) { selMun.value = "0"; selMun.dispatchEvent(new Event("change")); }
 });
 
@@ -118,7 +145,14 @@ function montarUFs() {
   selUF.value = atualUF;
 }
 montarUFs();
-selUF.dispatchEvent(new Event("change"));
+preencherMunicipios("PR", "Curitiba");
+carregar(CURITIBA);
+
+municipiosPR().then(lista => {
+  catalogo = [CURITIBA, ...lista, ...catalogo.filter(m => m.uf !== "PR")];
+  if (selUF.value === "PR") preencherMunicipios("PR", atual.municipio);
+}).catch(() => {});
+
 municipiosMT().then(lista => { catalogo = catalogo.concat(lista); montarUFs(); }).catch(() => {});
 </script>
 </body>
