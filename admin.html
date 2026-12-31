@@ -148,7 +148,7 @@ function renderApoiadores(){
  <small>Cargo: ${esc(p.cargo||"apoiador")} ${esc(p.esfera||"")} ${esc(p.poder_uf||"")} ${esc(p.poder_municipio||"(todos os municípios)")}</small>
  <select onchange="mudarCargo('${p.id}','cargo',this.value)">${["apoiador","filiado","coordenador","presidente","vice","tesoureiro","secretario","ordem_139","admin_master"].map(r=>`<option value="${r}" ${p.cargo===r?"selected":""}>${r}</option>`).join("")}</select>
  <select onchange="mudarCargo('${p.id}','esfera',this.value)">${["","zonal","municipal","estadual","nacional"].map(r=>`<option value="${r}" ${(p.esfera||"")===r?"selected":""}>${r||"sem esfera"}</option>`).join("")}</select>
- <button class="apagar" onclick="apagar('apoiadores','${p.id}')">Tirar</button></div>`).join("")||"<p>Ninguém encontrado.</p>";
+<button class="mini" onclick="congelar('${p.id}','${p.status||""}')">${p.status==="congelado"?"🔥 Descongelar":"❄️ Congelar"}</button> <button class="apagar" onclick="apagar('apoiadores','${p.id}')">Tirar</button></div>`).join("")||"<p>Ninguém encontrado.</p>";
 }
 function exportarCSV(){
  const linhas=[["Nome","Celular","Email","UF","Municipio","Cargo","Status","Data"],...filtradas().map(p=>[p.nome_completo,p.celular,p.email,p.uf,p.municipio_vota,p.cargo,p.status,dataDe(p).toLocaleDateString("pt-BR")])];
@@ -180,7 +180,8 @@ async function editar(id){
  alert(e2?e2.message:"Aviso editado!");notificacoes();
 }
 async function republicar(id){const{data,error}=await sb.from("notificacoes").select("*").eq("id",id).single();if(error){alert(error.message);return}delete data.id;delete data.criado_em;delete data.created_at;data.ativa=true;const{error:e2}=await sb.from("notificacoes").insert(data);alert(e2?e2.message:"Aviso republicado!");notificacoes()}
-async function apagar(tabela,id){if(!confirm("Tem certeza?"))return;const{error}=await sb.from(tabela).delete().eq("id",id);alert(error?error.message:"Apagado");carregarTudo()}
+async function congelar(id,statusAtual){const novo=statusAtual==="congelado"?"recebido":"congelado";const{error}=await sb.from("apoiadores").update({status:novo}).eq("id",id);alert(error?error.message:(novo==="congelado"?"❄️ Conta congelada":"🔥 Conta descongelada, ativa de novo"));apoiadores()}
+ async function apagar(tabela,id){if(!confirm("Tem certeza?"))return;const{error}=await sb.from(tabela).delete().eq("id",id);alert(error?error.message:"Apagado");carregarTudo()}
 mostrar();
 </script>
 </body>
