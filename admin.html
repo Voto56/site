@@ -471,5 +471,32 @@ setInterval(tirarDesenhos,1500);
 tirarDesenhos();
 mostrar();
 </script>
+     /* =====================================
+   CONTAGEM REGRESSIVA ELEICAO
+   Nasce desligada. Ligar depois nas metas.
+   ===================================== */
+const CONTAGEM_ATIVA = false;
+const DATA_ELEICAO = "2028-10-01T08:00:00";
+const NOME_CONTAGEM = "Faltam para a eleicao";
+
+if (CONTAGEM_ATIVA) {
+  const caixa = document.createElement("div");
+  caixa.id = "contagem-regressiva";
+  caixa.style.cssText = "background:linear-gradient(100deg,#00a651,#0057d9);color:#fff;border-radius:18px;padding:16px;text-align:center;margin:14px;font-weight:800";
+  const alvo = document.querySelector("main") || document.body;
+  alvo.prepend(caixa);
+  function atualizarContagem() {
+    let falta = new Date(DATA_ELEICAO) - new Date();
+    if (falta < 0) falta = 0;
+    const dias = Math.floor(falta / 86400000);
+    const horas = Math.floor(falta / 3600000) % 24;
+    const min = Math.floor(falta / 60000) % 60;
+    const seg = Math.floor(falta / 1000) % 60;
+    caixa.innerHTML = NOME_CONTAGEM + "<br><span style='font-size:30px'>" +
+      dias + " dias " + horas + "h " + min + "m " + seg + "s</span>";
+  }
+  atualizarContagem();
+  setInterval(atualizarContagem, 1000);
+}
 </body>
 </html>
