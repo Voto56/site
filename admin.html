@@ -197,7 +197,8 @@ button.zap{background:#25d366;color:#fff;width:auto;padding:8px 14px;border:0;bo
 <input id="qr_link" placeholder="Link do QR, ex: link do coletor">
 <button class="acao" onclick="gerarQR()">Gerar QR Code</button>
 <div style="text-align:center;padding:14px"><canvas id="qr_canvas"></canvas></div>
-<button class="acao" onclick="baixarQR()">⬇️ Baixar imagem do QR</button></div>
+<button class="acao" onclick="baixarQR()">⬇️ Baixar imagem do QR</button>
+<button class="acao" onclick="compartilharQR()">📲 Compartilhar QR</button></div>
 <div class="card"><h2>🏆 Coletas por coletor</h2><div id="listaColetas"></div></div>
 </section>
 
@@ -418,15 +419,26 @@ async function republicar(id){const{data,error}=await sb.from("notificacoes").se
 /* =====================================
    📷 BOTÕES GERAR E BAIXAR QR CODE
    ===================================== */
-function gerarQR(){
- const link=$("qr_link").value.trim()||location.origin;
- new QRious({element:$("qr_canvas"),value:link,size:320,padding:16});
- alert("📷 QR Code gerado pra: "+link);
-}
+/* ===== ⬇️ BAIXAR QR NO CELULAR OU PC ===== */
 function baixarQR(){
+ if(!$("qr_canvas").width)gerarQR();
  const a=document.createElement("a");
  a.href=$("qr_canvas").toDataURL("image/png");
- a.download="voto56-qrcode.png";a.click();
+ a.download="voto56-qrcode.png";
+ document.body.appendChild(a);a.click();a.remove();
+}
+/* ===== 📲 COMPARTILHAR QR NO WHATSAPP ===== */
+async function compartilharQR(){
+ if(!$("qr_canvas").width)gerarQR();
+ $("qr_canvas").toBlob(async blob=>{
+  const arquivo=new File([blob],"voto56-qrcode.png",{type:"image/png"});
+  if(navigator.canShare&&navigator.canShare({files:[arquivo]})){
+   await navigator.share({files:[arquivo],title:"VOTO56",text:"Aponte a câmera e entre no VOTO56 🇧🇷"});
+  }else{
+   baixarQR();
+   alert("Nesse aparelho não abriu o compartilhar, então baixei a imagem pra você mandar.");
+  }
+ });
 }
 /* =====================================
    🗑️ BOTÃO APAGAR (GERAL)
