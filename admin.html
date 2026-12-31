@@ -421,7 +421,7 @@ async function republicar(id){const{data,error}=await sb.from("notificacoes").se
    ===================================== */
 /* ===== ⬇️ BAIXAR QR NO CELULAR OU PC ===== */
 function baixarQR(){
- if(!$("qr_canvas").width)gerarQR();
+ gerarQR();
  const a=document.createElement("a");
  a.href=$("qr_canvas").toDataURL("image/png");
  a.download="voto56-qrcode.png";
@@ -429,7 +429,7 @@ function baixarQR(){
 }
 /* ===== 📲 COMPARTILHAR QR NO WHATSAPP ===== */
 async function compartilharQR(){
- if(!$("qr_canvas").width)gerarQR();
+ gerarQR();
  $("qr_canvas").toBlob(async blob=>{
   const arquivo=new File([blob],"voto56-qrcode.png",{type:"image/png"});
   if(navigator.canShare&&navigator.canShare({files:[arquivo]})){
