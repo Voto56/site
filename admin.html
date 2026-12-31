@@ -63,6 +63,57 @@ button.zap{background:#25d366;color:#fff;width:auto;padding:8px 14px;border:0;bo
  .lateral button{text-align:center;font-size:17px;padding:22px 18px;white-space:nowrap;width:auto;min-width:118px;border-radius:16px;font-weight:bold}
  main{padding-bottom:110px}
 }
+
+/* ===== VOTO56: AJUSTES RESPONSIVOS ===== */
+html{width:100%;max-width:100%;overflow-x:hidden;-webkit-text-size-adjust:100%}
+body{min-width:320px;width:100%;overflow-x:hidden}
+.layout{width:100%;min-width:0}
+main{min-width:0}
+.card,.kpi,.etapa,.pessoa,.item{min-width:0;overflow-wrap:anywhere}
+button,input,select,textarea{font:inherit}
+button{touch-action:manipulation}
+textarea{min-height:110px;resize:vertical}
+#qr_canvas{display:block;width:min(100%,320px);height:auto;margin:0 auto}
+.grafico{min-width:0;max-width:100%;overflow:hidden}
+.coluna{min-width:0}
+@media(max-width:799px){
+  body{font-size:15px}
+  main{padding:12px 12px calc(92px + env(safe-area-inset-bottom));max-width:100%;}
+  main h1{font-size:clamp(23px,6vw,30px);line-height:1.2}
+  h2{font-size:20px;line-height:1.25}
+  .card{padding:14px;border-radius:14px;margin:10px 0}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .kpi{padding:12px}
+  .kpi b{font-size:clamp(23px,7vw,30px)}
+  .kpi span{font-size:12px;line-height:1.3;display:block}
+  .atalhos{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .atalhos button{min-width:0;padding:13px 8px;font-size:14px}
+  .linha{align-items:flex-start;flex-wrap:wrap}
+  .funil{grid-template-columns:minmax(0,1fr);gap:10px}
+  .etapa{padding:12px}
+  .lateral{position:fixed;left:0;right:0;bottom:0;top:auto;width:100%;height:auto;min-height:68px;max-height:88px;display:flex;flex-direction:row;align-items:stretch;gap:4px;padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:999;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:thin;background:linear-gradient(90deg,#1a1a4e,#303f9f)}
+  .lateral h1,.lateral small,.adminbox{display:none}
+  .lateral button{display:flex;flex:0 0 74px;min-width:74px;width:74px;min-height:54px;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-align:center;white-space:normal;font-size:11px;line-height:1.15;font-weight:600;padding:5px 3px;margin:0;border-radius:10px}
+  .lateral button img{display:block;width:23px;height:23px;margin:0;vertical-align:middle}
+  .lateral button.ativo{background:#fff;color:#303f9f}
+  .lateral .sair{display:flex;margin:0;color:#ffb3b3}
+  .lateral .sair.ativo{color:#303f9f}
+  input,select,textarea{font-size:16px;min-height:44px}
+  button.acao{min-height:46px}
+  button.mini,button.zap,button.apagar{min-height:40px}
+  #loginBox{margin-top:8vh}
+}
+@media(max-width:380px){
+  .kpis{grid-template-columns:1fr 1fr}
+  .kpi{padding:10px}
+  .lateral button{flex-basis:68px;min-width:68px;width:68px;font-size:10px}
+}
+@media(min-width:800px) and (max-width:1050px){
+  .lateral{width:210px}
+  main{padding:16px}
+  .funil{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
 </style>
 </head>
 <body>
@@ -457,46 +508,7 @@ async function compartilharQR(){
    🗑️ BOTÃO APAGAR (GERAL)
    ===================================== */
 async function apagar(tabela,id){if(!confirm("Tem certeza?"))return;const{error}=await sb.from(tabela).delete().eq("id",id);alert(error?error.message:"Apagado");carregarTudo()}
-/* =====================================
-   TEXTO LIMPO, SEM DESENHO NO APP
-   ===================================== */
-function tirarDesenhos(){
- const andar=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
- let no;
- while(no=andar.nextNode()){
-  no.nodeValue=no.nodeValue.replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{1F1E6}-\u{1F1FF}]/gu,"").replace(/^\s+/,"");
- }
-}
-setInterval(tirarDesenhos,1500);
-tirarDesenhos();
 mostrar();
 </script>
-     /* =====================================
-   CONTAGEM REGRESSIVA ELEICAO
-   Nasce desligada. Ligar depois nas metas.
-   ===================================== */
-const CONTAGEM_ATIVA = false;
-const DATA_ELEICAO = "2028-10-01T08:00:00";
-const NOME_CONTAGEM = "Faltam para a eleicao";
-
-if (CONTAGEM_ATIVA) {
-  const caixa = document.createElement("div");
-  caixa.id = "contagem-regressiva";
-  caixa.style.cssText = "background:linear-gradient(100deg,#00a651,#0057d9);color:#fff;border-radius:18px;padding:16px;text-align:center;margin:14px;font-weight:800";
-  const alvo = document.querySelector("main") || document.body;
-  alvo.prepend(caixa);
-  function atualizarContagem() {
-    let falta = new Date(DATA_ELEICAO) - new Date();
-    if (falta < 0) falta = 0;
-    const dias = Math.floor(falta / 86400000);
-    const horas = Math.floor(falta / 3600000) % 24;
-    const min = Math.floor(falta / 60000) % 60;
-    const seg = Math.floor(falta / 1000) % 60;
-    caixa.innerHTML = NOME_CONTAGEM + "<br><span style='font-size:30px'>" +
-      dias + " dias " + horas + "h " + min + "m " + seg + "s</span>";
-  }
-  atualizarContagem();
-  setInterval(atualizarContagem, 1000);
-}
 </body>
 </html>
