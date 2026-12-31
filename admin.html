@@ -5,71 +5,219 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Painel VOTO56</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<!-- =====================================
+     🎨 ESTILO / VISUAL DO PAINEL
+     ===================================== -->
 <style>
- *{box-sizing:border-box}
-body{font-family:Arial,sans-serif;background:#ece5dd;margin:0;color:#111b21;padding-bottom:84px}
-.topo{position:sticky;top:0;background:#303f9f;padding:16px;z-index:5;color:#fff;box-shadow:0 2px 8px #0003}
-.topo h1{margin:0;font-size:24px}.topo small{opacity:.9}
-main{padding:14px;max-width:900px;margin:auto}
-.card{background:#fff;border-radius:14px;padding:16px;margin:14px 0;box-shadow:0 1px 4px #0002}
-input,select,textarea,button{width:100%;padding:12px;margin:6px 0;border-radius:10px;border:1px solid #d1d7db;font-size:16px;background:#fff;color:#111b21}
-button{background:#25d366;color:#063b28;border:0;font-weight:bold;cursor:pointer}
-button.apagar{background:#ea4335;color:#fff;width:auto;padding:8px 14px}
-button.cinza{background:#e9edef;color:#111b21}
-button.mini{width:auto;padding:8px 14px}
-.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.kpi{background:#fff;border-radius:14px;padding:16px;box-shadow:0 1px 4px #0002;border-top:5px solid #303f9f}
-.kpi b{font-size:32px;display:block;color:#303f9f}
-.kpi span{color:#667781;font-size:14px}
-.item{border-bottom:1px solid #e9edef;padding:12px 0}
-small{color:#667781}
-.barra{height:12px;background:#e9edef;border-radius:99px;overflow:hidden}
-.barra i{display:block;height:100%;background:#25d366}
+*{box-sizing:border-box}
+body{font-family:Arial,sans-serif;background:#f4f6fb;margin:0;color:#141433}
+.layout{display:flex;min-height:100vh}
+.lateral{width:235px;background:linear-gradient(180deg,#1a1a4e,#303f9f);color:#fff;padding:18px 12px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;overflow:auto}
+.lateral h1{font-size:22px;margin:0 8px}.lateral small{opacity:.75;margin:0 8px 14px;display:block}
+.adminbox{background:#ffffff22;border-radius:14px;padding:12px;margin-bottom:14px}
+.lateral button{width:100%;text-align:left;background:none;border:0;color:#dfe3ff;padding:11px 12px;border-radius:10px;font-size:15px;cursor:pointer;margin:2px 0}
+.lateral button.ativo{background:#fff;color:#303f9f;font-weight:bold}
+.lateral .sair{margin-top:auto;color:#ffb3b3}
+main{flex:1;padding:18px;max-width:1150px;margin:auto;width:100%}
+.card{background:#fff;border-radius:16px;padding:16px;margin:14px 0;box-shadow:0 2px 10px #303f9f14}
+input,select,textarea{width:100%;padding:12px;margin:6px 0;border-radius:10px;border:1px solid #d8dcef;font-size:16px;background:#fff;color:#141433}
+button.acao{width:100%;padding:12px;margin:6px 0;border-radius:10px;border:0;background:#303f9f;color:#fff;font-weight:bold;font-size:16px;cursor:pointer}
+button.apagar{background:#ea4335;color:#fff;width:auto;padding:8px 14px;border:0;border-radius:10px;cursor:pointer}
+button.mini{width:auto;padding:8px 14px;border:0;border-radius:10px;background:#e8eaf6;color:#303f9f;font-weight:bold;cursor:pointer;margin:2px}
+button.zap{background:#25d366;color:#fff;width:auto;padding:8px 14px;border:0;border-radius:10px;font-weight:bold;cursor:pointer;margin:2px}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.kpi{background:#fff;border-radius:16px;padding:16px;box-shadow:0 2px 10px #303f9f14}
+.kpi .icone{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;background:#e8eaf6}
+.kpi b{font-size:30px;display:block;margin-top:6px}.kpi span{color:#667;font-size:14px}
+.estados{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+.estado{background:#fff;border:1px solid #e3e6f5;border-radius:14px;padding:14px}
+.estado b{font-size:24px;display:block}.estado .uf{color:#303f9f;font-weight:bold;font-size:18px}
+.item{border-bottom:1px solid #eef0fa;padding:12px 0}small{color:#778}
+.barra{height:12px;background:#e8eaf6;border-radius:99px;overflow:hidden}.barra i{display:block;height:100%;background:#303f9f}
 .linha{display:flex;justify-content:space-between;gap:10px;align-items:center;margin:8px 0}
-.grafico{display:flex;align-items:end;gap:5px;height:130px;margin-top:14px}
-.coluna{flex:1;background:#25d366;border-radius:8px 8px 0 0;min-height:4px;position:relative}
+.grafico{display:flex;align-items:end;gap:5px;height:130px;margin-top:22px}
+.coluna{flex:1;background:linear-gradient(180deg,#7986cb,#303f9f);border-radius:8px 8px 0 0;min-height:4px;position:relative}
 .coluna span{position:absolute;top:-22px;left:50%;transform:translateX(-50%);font-size:11px;color:#303f9f;font-weight:bold}
-.menu{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #d1d7db;display:grid;grid-template-columns:repeat(5,1fr);z-index:9}
-.menu button{background:none;border-radius:0;margin:0;padding:12px 2px;font-size:12px;color:#667781}
-.menu button.ativo{background:#e8eaf6;color:#303f9f}
+.atalhos{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.atalhos button{background:#fff;border:1px solid #e3e6f5;border-radius:14px;padding:16px;font-size:15px;font-weight:bold;color:#303f9f;cursor:pointer}
+.funil{display:grid;grid-template-columns:1fr;gap:12px}
+.etapa{background:#fff;border-radius:16px;padding:14px;box-shadow:0 2px 10px #303f9f14}
+.etapa h3{margin:0 0 8px;color:#303f9f}
+.pessoa{background:#f4f6fb;border-radius:12px;padding:10px;margin:8px 0}
 .oculto{display:none}.medalha{font-size:22px}
-@media(min-width:700px){.kpis{grid-template-columns:repeat(4,1fr)}}
+@media(min-width:800px){.kpis{grid-template-columns:repeat(4,1fr)}.atalhos{grid-template-columns:repeat(4,1fr)}.funil{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:799px){
+ .lateral{position:fixed;bottom:0;left:0;right:0;top:auto;width:100%;height:auto;flex-direction:row;padding:6px;z-index:9;overflow-x:auto}
+ .lateral h1,.lateral small,.adminbox,.lateral .sair{display:none}
+ .lateral button{text-align:center;font-size:11px;padding:10px 6px;white-space:nowrap;width:auto}
+ main{padding-bottom:90px}
+}
 </style>
 </head>
 <body>
-<div class="topo"><h1>🟢 VOTO56</h1><small>Painel Admin Master</small></div>
+<div class="layout">
+
+<!-- =====================================
+     🧭 MENU LATERAL
+     ===================================== -->
+<aside class="lateral" id="menu" style="display:none">
+<h1>🛡️ Painel</h1><small>ADMINISTRATIVO VOTO56</small>
+<div class="adminbox"><b>AM &nbsp;Admin Master</b><br><small style="margin:0">Administrador Geral</small></div>
+<button class="ativo" onclick="aba('inicio',this)">🏠 Início</button>
+<button onclick="aba('crm',this);renderCRM()">📊 CRM</button>
+<button onclick="aba('pessoas',this)">👥 Cadastros</button>
+<button onclick="aba('estrutura',this);renderEstrutura()">🏛️ Estrutura</button>
+<button onclick="aba('avisos',this)">📣 Avisos</button>
+<button onclick="aba('midia',this)">🎬 Mídia</button>
+<button onclick="aba('coletas',this);atualizarColetas()">🧺 Coletas</button>
+<button onclick="aba('campanhas',this)">📢 Campanhas</button>
+<button onclick="aba('fundadores',this);renderFundadores()">🔒 Fundadores 139</button>
+<button onclick="aba('add',this)">➕ Novo Cadastro</button>
+<button onclick="aba('locais',this)">🗺️ Estados e Municípios</button>
+<button class="sair" onclick="sair()">🚪 Sair</button>
+</aside>
+
 <main>
+<!-- =====================================
+     🔐 TELA DE LOGIN
+     ===================================== -->
 <div class="card" id="loginBox">
-<h2>Entrar</h2>
+<h1>🛡️ Painel VOTO56</h1>
 <input id="email" type="email" value="voto56conta@gmail.com">
 <input id="senha" type="password" placeholder="Sua senha do painel">
-<button onclick="entrar()">Entrar</button><p id="erro"></p>
+<button class="acao" onclick="entrar()">Entrar</button><p id="erro"></p>
 </div>
 
 <div id="painel" style="display:none">
+
+<!-- =====================================
+     🏠 TELA INÍCIO / DASHBOARD
+     ===================================== -->
 <section id="aba-inicio">
+<h1 style="margin-bottom:2px">Olá, Admin Master 👋</h1>
+<small>Acompanhe os cadastros e avisos do painel em tempo real.</small>
+<div style="height:14px"></div>
 <div class="kpis">
-<div class="kpi"><b id="kTotal">0</b><span>Total de cadastros</span></div>
-<div class="kpi"><b id="kHoje">0</b><span>Hoje</span></div>
-<div class="kpi"><b id="kSemana">0</b><span>Últimos 7 dias</span></div>
-<div class="kpi"><b id="kMes">0</b><span>Este mês</span></div>
+<div class="kpi"><div class="icone">👥</div><span>Total de Cadastros</span><b id="kTotal">0</b></div>
+<div class="kpi"><div class="icone">➕</div><span>Cadastros este mês</span><b id="kMes">0</b></div>
+<div class="kpi"><div class="icone">📣</div><span>Avisos ativos</span><b id="kAvisos">0</b></div>
+<div class="kpi"><div class="icone">📅</div><span>Cadastros hoje</span><b id="kHoje">0</b></div>
 </div>
-<div class="card"><h2>📈 Crescimento, últimos 14 dias</h2><div class="grafico" id="grafico"></div></div>
+<div class="card"><h2>🗺️ Cadastros por Estado</h2><div class="estados" id="porEstado"></div></div>
+<div class="card"><h2>📈 Crescimento de Cadastros</h2><small>Últimos 14 dias</small><div class="grafico" id="grafico"></div></div>
 <div class="card"><h2>🎯 Meta</h2><div class="linha"><span id="metaTexto"></span><button class="mini" onclick="mudarMeta()">Mudar meta</button></div><div class="barra"><i id="metaBarra"></i></div></div>
-<div class="card"><h2>🗺️ Cadastros por estado</h2><div id="porEstado"></div></div>
-<div class="card"><h2>🏆 Ranking de coletores</h2><div id="ranking"></div></div>
-<div class="card"><h2>🕘 Últimos cadastros</h2><div id="ultimos"></div></div>
-<button class="cinza" onclick="sair()">Sair</button>
+<div class="card"><h2>🏆 Ranking de Coletores</h2><div id="ranking"></div></div>
+<div class="card"><h2>📣 Últimos Avisos</h2><div id="ultimosAvisos"></div></div>
+<div class="card"><h2>🕘 Últimos Cadastros</h2><div id="ultimos"></div></div>
+<div class="atalhos">
+<button onclick="aba('add',document.querySelectorAll('.lateral button')[9])">👥 Novo Cadastro</button>
+<button onclick="aba('avisos',document.querySelectorAll('.lateral button')[4])">📣 Novo Aviso</button>
+<button onclick="aba('crm',document.querySelectorAll('.lateral button')[1]);renderCRM()">📊 Abrir CRM</button>
+<button onclick="exportarCSV()">⬇️ Exportar Excel</button>
+</div>
 </section>
 
+<!-- =====================================
+     📊 TELA CRM / FUNIL DE ACOMPANHAMENTO
+     ===================================== -->
+<section id="aba-crm" class="oculto">
+<h1>📊 CRM</h1>
+<small>Acompanha cada pessoa: chegou, foi contatada, validou, virou ativa. Toca no WhatsApp pra falar com ela.</small>
+<div style="height:12px"></div>
+<input id="buscaCRM" placeholder="Buscar no CRM..." oninput="renderCRM()">
+<div class="funil" id="funil"></div>
+</section>
+
+<!-- =====================================
+     👥 TELA CADASTROS / APOIADORES
+     ===================================== -->
 <section id="aba-pessoas" class="oculto">
-<div class="card"><h2>👥 Apoiadores</h2>
+<div class="card"><h2>👥 Cadastros</h2>
 <input id="busca" placeholder="Buscar nome, celular, cidade..." oninput="renderApoiadores()">
 <select id="filtroUF" onchange="renderApoiadores()"><option value="">Todos os estados</option></select>
-<button onclick="exportarCSV()">⬇️ Baixar lista em Excel (CSV)</button>
+<button class="acao" onclick="exportarCSV()">⬇️ Baixar lista em Excel (CSV)</button>
 <div id="listaApoiadores"></div></div>
 </section>
 
+<!-- =====================================
+     🏛️ TELA ESTRUTURA / COORDENADORES
+     ===================================== -->
+<section id="aba-estrutura" class="oculto">
+<div class="card"><h2>🏛️ Estrutura</h2>
+<small>Coordenadores, presidentes e cargos. Apoiador voluntário fica em Cadastros, separado daqui.</small>
+<div id="listaEstrutura"></div></div>
+</section>
+
+<!-- =====================================
+     📣 TELA AVISOS / NOTIFICAÇÕES
+     ===================================== -->
+<section id="aba-avisos" class="oculto">
+<div class="card"><h2>📣 Enviar notificação no app</h2>
+<input id="n_titulo" placeholder="Título do aviso"><textarea id="n_msg" placeholder="Mensagem"></textarea>
+<input id="n_uf" placeholder="Só pra qual UF? Vazio = todos"><input id="n_municipio" placeholder="Só pra qual município? Vazio = todos">
+<input id="n_link" placeholder="Link do botão, opcional"><input id="n_botao" placeholder="Texto do botão, opcional">
+<label><input type="checkbox" id="n_fixada" style="width:auto"> Fixar no topo</label><br>
+<label><input type="checkbox" id="n_vibrar" style="width:auto"> Vibrar o selo</label><br>
+<label><input type="checkbox" id="n_importante" style="width:auto"> Extrema importância (abre na tela)</label>
+<button class="acao" onclick="addNotificacao()">Publicar aviso</button><div id="listaNotificacoes"></div></div>
+</section>
+
+<!-- =====================================
+     🎬 TELA MÍDIA
+     ===================================== -->
+<section id="aba-midia" class="oculto">
+<div class="card"><h2>🎬 Publicar mídia</h2>
+<small>Vídeo, foto ou link. Sai como aviso no app, com botão pra abrir.</small>
+<input id="md_titulo" placeholder="Título, ex: Vídeo novo do VOTO56">
+<textarea id="md_msg" placeholder="Descrição"></textarea>
+<input id="md_link" placeholder="Link do vídeo/foto, ex: YouTube">
+<button class="acao" onclick="publicarMidia()">Publicar mídia</button></div>
+</section>
+
+<!-- =====================================
+     🧺 TELA COLETAS
+     ===================================== -->
+<section id="aba-coletas" class="oculto">
+<div class="card"><h2>🧺 Gerar link de coletor</h2>
+<small>Escreve o nome do coletor, gera o link e manda pra ele no WhatsApp.</small>
+<input id="col_nome" placeholder="Nome do coletor, ex: João Silva">
+<button class="acao" onclick="gerarLinkColetor()">Gerar link</button>
+<input id="col_link" readonly placeholder="O link aparece aqui">
+<button class="acao" onclick="copiarLinkColetor()">📋 Copiar link</button></div>
+<div class="card"><h2>🏆 Coletas por coletor</h2><div id="listaColetas"></div></div>
+</section>
+
+<!-- =====================================
+     📢 TELA CAMPANHAS
+     ===================================== -->
+<section id="aba-campanhas" class="oculto">
+<div class="card"><h2>📢 Criar campanha</h2>
+<small>Campanha sai como aviso fixado no app, só pra região que você escolher.</small>
+<input id="cp_titulo" placeholder="Nome da campanha, ex: Mutirão Curitiba">
+<textarea id="cp_msg" placeholder="Mensagem da campanha"></textarea>
+<input id="cp_uf" placeholder="Só pra qual UF? Vazio = Brasil todo">
+<input id="cp_municipio" placeholder="Só pra qual município? Vazio = estado todo">
+<input id="cp_link" placeholder="Link, opcional">
+<button class="acao" onclick="criarCampanha()">Lançar campanha</button></div>
+</section>
+
+<!-- =====================================
+     🔒 TELA FUNDADORES 139
+     ===================================== -->
+<section id="aba-fundadores" class="oculto">
+<div class="card"><h2>🔒 Reunião dos Fundadores</h2>
+<small>Convoca reunião fechada. Sai como aviso fixado de extrema importância.</small>
+<input id="fd_titulo" placeholder="Título, ex: Reunião fechada dos 139">
+<textarea id="fd_msg" placeholder="Pauta da reunião"></textarea>
+<input id="fd_link" placeholder="Link da chamada">
+<button class="acao" onclick="convocarFundadores()">Convocar reunião</button></div>
+<div class="card"><h2>👑 Membros fundadores</h2><div id="listaFundadores"></div></div>
+</section>
+
+<!-- =====================================
+     ➕ TELA NOVO CADASTRO
+     ===================================== -->
 <section id="aba-add" class="oculto">
 <div class="card"><h2>➕ Adicionar apoiador</h2>
 <input id="a_nome" placeholder="Nome completo"><input id="a_celular" placeholder="Celular / WhatsApp">
@@ -80,88 +228,162 @@ small{color:#667781}
 <input id="a_poder_uf" placeholder="Poder vale em qual UF? ex: PR">
 <input id="a_poder_municipio" placeholder="Poder vale em qual município? Vazio = todos">
 <label><input type="checkbox" id="a_mural" style="width:auto"> Aparece no mural</label>
-<button onclick="addApoiador()">Adicionar pessoa</button></div>
+<button class="acao" onclick="addApoiador()">Adicionar pessoa</button></div>
 </section>
 
+<!-- =====================================
+     🗺️ TELA ESTADOS E MUNICÍPIOS
+     ===================================== -->
 <section id="aba-locais" class="oculto">
-<div class="card"><h2>🗺️ Criar estado</h2><input id="e_uf" placeholder="UF, ex: PR"><input id="e_nome" placeholder="Nome, ex: Paraná"><button onclick="addEstado()">Criar estado</button><div id="listaEstados"></div></div>
-<div class="card"><h2>🏙️ Criar município</h2><input id="m_uf" placeholder="UF, ex: PR"><input id="m_nome" placeholder="Município, ex: Curitiba"><button onclick="addMunicipio()">Criar município</button><div id="listaMunicipios"></div></div>
+<div class="card"><h2>🗺️ Criar estado</h2><input id="e_uf" placeholder="UF, ex: PR"><input id="e_nome" placeholder="Nome, ex: Paraná"><button class="acao" onclick="addEstado()">Criar estado</button><div id="listaEstados"></div></div>
+<div class="card"><h2>🏙️ Criar município</h2><input id="m_uf" placeholder="UF, ex: PR"><input id="m_nome" placeholder="Município, ex: Curitiba"><button class="acao" onclick="addMunicipio()">Criar município</button><div id="listaMunicipios"></div></div>
 </section>
 
-<section id="aba-avisos" class="oculto">
-<div class="card"><h2>📣 Enviar notificação no app</h2>
-<input id="n_titulo" placeholder="Título do aviso"><textarea id="n_msg" placeholder="Mensagem"></textarea>
-<input id="n_uf" placeholder="Só pra qual UF? Vazio = todos"><input id="n_municipio" placeholder="Só pra qual município? Vazio = todos">
-<input id="n_link" placeholder="Link do botão, opcional"><input id="n_botao" placeholder="Texto do botão, opcional">
-<label><input type="checkbox" id="n_fixada" style="width:auto"> Fixar no topo</label><br>
-<label><input type="checkbox" id="n_vibrar" style="width:auto"> Vibrar o selo</label><br>
-<label><input type="checkbox" id="n_importante" style="width:auto"> Extrema importância (abre na tela)</label>
-<button onclick="addNotificacao()">Publicar aviso</button><div id="listaNotificacoes"></div></div>
-</section>
 </div>
 </main>
-
-<nav class="menu" id="menu" style="display:none">
-<button class="ativo" onclick="aba('inicio',this)">🏠<br>Início</button>
-<button onclick="aba('pessoas',this)">👥<br>Pessoas</button>
-<button onclick="aba('add',this)">➕<br>Adicionar</button>
-<button onclick="aba('locais',this)">🗺️<br>Locais</button>
-<button onclick="aba('avisos',this)">📣<br>Avisos</button>
-</nav>
+</div>
 
 <script>
+/* =====================================
+   🔌 CONEXÃO COM O BANCO (SUPABASE)
+   ===================================== */
 const sb=supabase.createClient("https://kyhkhupsyoxxnzwqqhad.supabase.co","sb_publishable_o2bEI_71MI5SWDoGZIQYvg_E_vORb0P");
-const $=id=>document.getElementById(id); let pessoas=[];
+const $=id=>document.getElementById(id);let pessoas=[];
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const dataDe=p=>new Date(p.created_at||p.criado_em||0);
-function aba(nome,btn){["inicio","pessoas","add","locais","avisos"].forEach(a=>$("aba-"+a).classList.toggle("oculto",a!==nome));document.querySelectorAll(".menu button").forEach(b=>b.classList.remove("ativo"));btn.classList.add("ativo");window.scrollTo(0,0)}
+const CARGOS=["apoiador","filiado","coordenador","presidente","vice","tesoureiro","secretario","ordem_139","admin_master"];
+
+/* =====================================
+   🧭 BOTÕES DO MENU / TROCAR DE TELA
+   ===================================== */
+function aba(nome,btn){["inicio","crm","pessoas","estrutura","add","locais","avisos","midia","coletas","campanhas","fundadores"].forEach(a=>$("aba-"+a).classList.toggle("oculto",a!==nome));document.querySelectorAll(".lateral button").forEach(b=>b.classList.remove("ativo"));if(btn)btn.classList.add("ativo");window.scrollTo(0,0)}
+
+/* =====================================
+   🔐 LOGIN / SAIR
+   ===================================== */
 async function entrar(){const{error}=await sb.auth.signInWithPassword({email:$("email").value,password:$("senha").value});if(error){$("erro").textContent="Não entrou: "+error.message;return}mostrar()}
 async function sair(){await sb.auth.signOut();location.reload()}
-async function mostrar(){const{data}=await sb.auth.getSession();if(!data.session)return;$("loginBox").style.display="none";$("painel").style.display="block";$("menu").style.display="grid";carregarTudo()}
+async function mostrar(){const{data}=await sb.auth.getSession();if(!data.session)return;$("loginBox").style.display="none";$("painel").style.display="block";$("menu").style.display="flex";carregarTudo()}
 function carregarTudo(){apoiadores();estados();municipios();notificacoes()}
-async function apoiadores(){const{data,error}=await sb.from("apoiadores").select("*").order("created_at",{ascending:false});if(error){alert(error.message);return}pessoas=data||[];dashboard();renderApoiadores()}
+
+/* =====================================
+   🏠 DASHBOARD / NÚMEROS DA TELA INÍCIO
+   ===================================== */
+async function apoiadores(){const{data,error}=await sb.from("apoiadores").select("*").order("created_at",{ascending:false});if(error){alert(error.message);return}pessoas=data||[];dashboard();renderApoiadores();renderCRM();renderEstrutura();renderFundadores()}
 function dashboard(){
  const hoje=new Date();hoje.setHours(0,0,0,0);
  $("kTotal").textContent=pessoas.length;
  $("kHoje").textContent=pessoas.filter(p=>dataDe(p)>=hoje).length;
- $("kSemana").textContent=pessoas.filter(p=>dataDe(p)>=new Date(Date.now()-7*864e5)).length;
  $("kMes").textContent=pessoas.filter(p=>{const d=dataDe(p),n=new Date();return d.getMonth()===n.getMonth()&&d.getFullYear()===n.getFullYear()}).length;
  const dias=[...Array(14)].map((_,i)=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-(13-i));return{d,n:pessoas.filter(p=>dataDe(p).toDateString()===d.toDateString()).length}});
  const max=Math.max(1,...dias.map(x=>x.n));
  $("grafico").innerHTML=dias.map(x=>`<div class="coluna" style="height:${Math.max(4,x.n/max*100)}%"><span>${x.n||""}</span></div>`).join("");
  const meta=+localStorage.getItem("meta56")||1000,perc=Math.min(100,pessoas.length/meta*100);
- $("metaTexto").textContent=`${pessoas.length} de ${meta} (${perc.toFixed(0)}%)`;$("metaBarra").style.width=perc+"%";
+ $("metaTexto").textContent=pessoas.length+" de "+meta+" ("+perc.toFixed(0)+"%)";$("metaBarra").style.width=perc+"%";
  const porUF={};pessoas.forEach(p=>{const uf=(p.uf||"Sem UF").toUpperCase();porUF[uf]=(porUF[uf]||0)+1});
- const ufs=Object.entries(porUF).sort((a,b)=>b[1]-a[1]),mUF=Math.max(1,...ufs.map(x=>x[1]));
- $("porEstado").innerHTML=ufs.map(([uf,n])=>`<div class="linha"><b>${esc(uf)}</b><span>${n}</span></div><div class="barra"><i style="width:${n/mUF*100}%"></i></div>`).join("")||"<small>Nenhum cadastro ainda</small>";
+ const ufs=Object.entries(porUF).sort((a,b)=>b[1]-a[1]);
+ $("porEstado").innerHTML=ufs.map(([uf,n])=>`<div class="estado"><span class="uf">${esc(uf)}</span><b>${n}</b><small>${(n/Math.max(1,pessoas.length)*100).toFixed(1)}% do total</small></div>`).join("")||"<small>Nenhum cadastro ainda</small>";
  $("filtroUF").innerHTML='<option value="">Todos os estados</option>'+ufs.map(([uf])=>`<option>${esc(uf)}</option>`).join("");
  const col={};pessoas.forEach(p=>{const c=p.coletor||p.indicado_por||p.origem||p.coletor_nome;if(c)col[c]=(col[c]||0)+1});
  const rank=Object.entries(col).sort((a,b)=>b[1]-a[1]).slice(0,10),med=["🥇","🥈","🥉"];
  $("ranking").innerHTML=rank.map(([c,n],i)=>`<div class="linha"><span><span class="medalha">${med[i]||"•"}</span> ${esc(c)}</span><b>${n}</b></div>`).join("")||"<small>Ainda não há coletor gravado nos cadastros</small>";
- $("ultimos").innerHTML=pessoas.slice(0,8).map(p=>`<div class="item"><b>${esc(p.nome_completo||"Sem nome")}</b><br><small>${esc(p.municipio_vota||"")} ${esc(p.uf||"")} | ${dataDe(p).toLocaleDateString("pt-BR")}</small></div>`).join("");
+ $("ultimos").innerHTML=pessoas.slice(0,8).map(p=>`<div class="item"><b>${esc(p.nome_completo||"Sem nome")}</b> ${p.status==="congelado"?"❄️":""}<br><small>${esc(p.municipio_vota||"")} ${esc(p.uf||"")} | ${dataDe(p).toLocaleDateString("pt-BR")}</small></div>`).join("");
 }
 function mudarMeta(){const m=prompt("Qual é a meta de cadastros?",localStorage.getItem("meta56")||1000);if(m){localStorage.setItem("meta56",m);dashboard()}}
+
+/* =====================================
+   📊 CRM / FUNIL + WHATSAPP + ANOTAÇÃO
+   ===================================== */
+const ETAPAS=[["recebido","🆕 Chegou"],["contatado","💬 Contatado"],["validado","✅ Validado"],["ativo","🔥 Ativo"]];
+function renderCRM(){
+ const q=($("buscaCRM").value||"").toLowerCase();
+ const lista=pessoas.filter(p=>JSON.stringify(p).toLowerCase().includes(q));
+ $("funil").innerHTML=ETAPAS.map(([st,titulo])=>{
+  const daEtapa=lista.filter(p=>(p.status||"recebido")===st);
+  return `<div class="etapa"><h3>${titulo} (${daEtapa.length})</h3>`+daEtapa.map(p=>`
+  <div class="pessoa"><b>${esc(p.nome_completo||"Sem nome")}</b><br>
+  <small>${esc(p.municipio_vota||"")} ${esc(p.uf||"")} | ${esc(p.celular||"sem celular")}</small><br>
+  <small>${esc(localStorage.getItem("nota_"+p.id)||"")}</small>
+  <select onchange="mudarEtapa('${p.id}',this.value)">${ETAPAS.map(([v,t])=>`<option value="${v}" ${st===v?"selected":""}>${t}</option>`).join("")}</select>
+  <button class="zap" onclick="zap('${esc(p.celular||"")}','${esc(p.nome_completo||"")}')">💬 WhatsApp</button>
+  <button class="mini" onclick="anotar('${p.id}')">📝 Anotar</button></div>`).join("")+"</div>";
+ }).join("")+`<div class="etapa"><h3>❄️ Congelados (${lista.filter(p=>p.status==="congelado").length})</h3>`+
+ lista.filter(p=>p.status==="congelado").map(p=>`<div class="pessoa"><b>${esc(p.nome_completo||"Sem nome")}</b><br><button class="mini" onclick="congelar('${p.id}','congelado')">🔥 Descongelar</button></div>`).join("")+"</div>";
+}
+async function mudarEtapa(id,etapa){const{error}=await sb.from("apoiadores").update({status:etapa}).eq("id",id);if(error)alert(error.message);apoiadores()}
+function zap(cel,nome){const n=cel.replace(/\D/g,"");if(!n){alert("Essa pessoa não tem celular cadastrado");return}window.open("https://wa.me/55"+n+"?text="+encodeURIComponent("Olá "+nome+"! Aqui é do VOTO56 🇧🇷"),"_blank")}
+function anotar(id){const atual=localStorage.getItem("nota_"+id)||"";const nota=prompt("Anotação sobre essa pessoa:",atual);if(nota!==null){localStorage.setItem("nota_"+id,nota);renderCRM()}}
+
+/* =====================================
+   👥 LISTA DE PESSOAS / BUSCA / FILTRO
+   ===================================== */
 function filtradas(){const q=$("busca").value.toLowerCase(),uf=$("filtroUF").value;return pessoas.filter(p=>(!uf||(p.uf||"").toUpperCase()===uf)&&JSON.stringify(p).toLowerCase().includes(q))}
-function renderApoiadores(){
- $("listaApoiadores").innerHTML=filtradas().map(p=>`<div class="item"><b>${esc(p.nome_completo||"Sem nome")}</b><br>
+function cartaoPessoa(p){
+ return `<div class="item"><b>${esc(p.nome_completo||"Sem nome")}</b> ${p.status==="congelado"?"❄️ <b>Congelado</b>":""}<br>
  <small>${esc(p.municipio_vota||"")} ${esc(p.uf||"")} | ${esc(p.celular||"")} | ${esc(p.status||"")}</small><br>
  <small>Cargo: ${esc(p.cargo||"apoiador")} ${esc(p.esfera||"")} ${esc(p.poder_uf||"")} ${esc(p.poder_municipio||"(todos os municípios)")}</small>
- <select onchange="mudarCargo('${p.id}','cargo',this.value)">${["apoiador","filiado","coordenador","presidente","vice","tesoureiro","secretario","ordem_139","admin_master"].map(r=>`<option value="${r}" ${p.cargo===r?"selected":""}>${r}</option>`).join("")}</select>
+ <select onchange="mudarCargo('${p.id}','cargo',this.value)">${CARGOS.map(r=>`<option value="${r}" ${p.cargo===r?"selected":""}>${r}</option>`).join("")}</select>
  <select onchange="mudarCargo('${p.id}','esfera',this.value)">${["","zonal","municipal","estadual","nacional"].map(r=>`<option value="${r}" ${(p.esfera||"")===r?"selected":""}>${r||"sem esfera"}</option>`).join("")}</select>
-<button class="mini" onclick="congelar('${p.id}','${p.status||""}')">${p.status==="congelado"?"🔥 Descongelar":"❄️ Congelar"}</button> <button class="apagar" onclick="apagar('apoiadores','${p.id}')">Tirar</button></div>`).join("")||"<p>Ninguém encontrado.</p>";
+ <button class="zap" onclick="zap('${esc(p.celular||"")}','${esc(p.nome_completo||"")}')">💬 WhatsApp</button>
+ <button class="mini" onclick="congelar('${p.id}','${p.status||""}')">${p.status==="congelado"?"🔥 Descongelar":"❄️ Congelar"}</button>
+ <button class="apagar" onclick="apagar('apoiadores','${p.id}')">Tirar</button></div>`;
 }
+function renderApoiadores(){$("listaApoiadores").innerHTML=filtradas().map(cartaoPessoa).join("")||"<p>Ninguém encontrado.</p>"}
+
+/* =====================================
+   🏛️ ESTRUTURA / 🔒 FUNDADORES
+   ===================================== */
+function renderEstrutura(){const lista=pessoas.filter(p=>p.cargo&&!["apoiador","filiado"].includes(p.cargo));$("listaEstrutura").innerHTML=lista.map(cartaoPessoa).join("")||"<p>Ninguém na estrutura ainda. Muda o cargo de alguém em Cadastros.</p>"}
+function renderFundadores(){const lista=pessoas.filter(p=>p.cargo==="ordem_139");$("listaFundadores").innerHTML="<p><b>"+lista.length+" de 139</b></p>"+(lista.map(cartaoPessoa).join("")||"<p>Nenhum fundador marcado ainda.</p>")}
+async function convocarFundadores(){const{error}=await sb.from("notificacoes").insert({titulo:"🔒 "+$("fd_titulo").value,mensagem:$("fd_msg").value,link:$("fd_link").value||null,texto_botao:"Entrar na reunião",fixada:true,importante:true,ativa:true});alert(error?error.message:"🔒 Reunião convocada!");notificacoes()}
+
+/* =====================================
+   ⬇️ BOTÃO EXPORTAR EXCEL
+   ===================================== */
 function exportarCSV(){
  const linhas=[["Nome","Celular","Email","UF","Municipio","Cargo","Status","Data"],...filtradas().map(p=>[p.nome_completo,p.celular,p.email,p.uf,p.municipio_vota,p.cargo,p.status,dataDe(p).toLocaleDateString("pt-BR")])];
  const csv="\ufeff"+linhas.map(l=>l.map(v=>`"${String(v??"").replace(/"/g,'""')}"`).join(";")).join("\n");
  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="voto56-cadastros.csv";a.click();
 }
+
+/* =====================================
+   ➕ ADICIONAR PESSOA / MUDAR CARGO
+   ===================================== */
 async function addApoiador(){const uf=$("a_uf").value.toUpperCase(),mun=$("a_municipio").value;const{error}=await sb.from("apoiadores").insert({nome_completo:$("a_nome").value,celular:$("a_celular").value,email:$("a_email").value,uf:uf,estado:uf,municipio_vota:mun,municipio:mun,cargo:$("a_cargo").value,esfera:$("a_esfera").value||null,poder_uf:$("a_poder_uf").value.toUpperCase()||null,poder_municipio:$("a_poder_municipio").value||null,aparece_mural:$("a_mural").checked,status:"recebido"});alert(error?error.message:"Pessoa adicionada");apoiadores()}
 async function mudarCargo(id,campo,valor){const{error}=await sb.from("apoiadores").update({[campo]:valor||null}).eq("id",id);alert(error?error.message:"Cargo atualizado");apoiadores()}
+
+/* =====================================
+   ❄️ BOTÃO CONGELAR / DESCONGELAR
+   ===================================== */
+async function congelar(id,statusAtual){const novo=statusAtual==="congelado"?"recebido":"congelado";const{error}=await sb.from("apoiadores").update({status:novo}).eq("id",id);alert(error?error.message:(novo==="congelado"?"❄️ Conta congelada":"🔥 Conta descongelada, ativa de novo"));apoiadores()}
+
+/* =====================================
+   🎬 MÍDIA / 🧺 COLETAS / 📢 CAMPANHAS
+   ===================================== */
+async function publicarMidia(){const{error}=await sb.from("notificacoes").insert({titulo:"🎬 "+$("md_titulo").value,mensagem:$("md_msg").value,link:$("md_link").value||null,texto_botao:"Assistir",ativa:true});alert(error?error.message:"🎬 Mídia publicada no app!");notificacoes()}
+function gerarLinkColetor(){const nome=$("col_nome").value.trim();if(!nome){alert("Escreve o nome do coletor");return}$("col_link").value=location.origin+"/?coletor="+encodeURIComponent(nome)}
+function copiarLinkColetor(){if(!$("col_link").value){alert("Gera o link primeiro");return}navigator.clipboard.writeText($("col_link").value);alert("📋 Link copiado! Cola no WhatsApp do coletor")}
+function atualizarColetas(){$("listaColetas").innerHTML=$("ranking").innerHTML}
+async function criarCampanha(){const{error}=await sb.from("notificacoes").insert({titulo:"📢 "+$("cp_titulo").value,mensagem:$("cp_msg").value,uf:$("cp_uf").value.toUpperCase()||null,municipio:$("cp_municipio").value||null,link:$("cp_link").value||null,texto_botao:"Participar",fixada:true,ativa:true});alert(error?error.message:"📢 Campanha lançada!");notificacoes()}
+
+/* =====================================
+   🗺️ ESTADOS E MUNICÍPIOS
+   ===================================== */
 async function estados(){const{data}=await sb.from("estados").select("*").order("uf");$("listaEstados").innerHTML=(data||[]).map(e=>`<div class="item"><b>${esc(e.uf)}</b> ${esc(e.nome)} <button class="apagar" onclick="apagar('estados','${e.id}')">Apagar</button></div>`).join("")}
 async function addEstado(){const{error}=await sb.from("estados").insert({uf:$("e_uf").value.toUpperCase(),nome:$("e_nome").value});alert(error?error.message:"Estado criado");estados()}
 async function municipios(){const{data}=await sb.from("municipios").select("*").order("uf");$("listaMunicipios").innerHTML=(data||[]).map(m=>`<div class="item"><b>${esc(m.nome)}</b> ${esc(m.uf)} <button class="apagar" onclick="apagar('municipios','${m.id}')">Apagar</button></div>`).join("")}
 async function addMunicipio(){const{error}=await sb.from("municipios").insert({uf:$("m_uf").value.toUpperCase(),nome:$("m_nome").value});alert(error?error.message:"Município criado");municipios()}
-async function notificacoes(){const{data}=await sb.from("notificacoes").select("*").order("id",{ascending:false});$("listaNotificacoes").innerHTML=(data||[]).map(n=>`<div class="item"><b>${esc(n.titulo)}</b><br><small>${esc(n.mensagem)} | ${esc(n.municipio||n.uf||"Todos")} | ${n.ativa?"Ativa":"Desligada"}</small><br><button class="mini" onclick="editar('${n.id}')">Editar</button> <button class="mini" onclick="republicar('${n.id}')">Republicar</button> <button class="apagar" onclick="apagar('notificacoes','${n.id}')">Apagar aviso</button></div>`).join("")}
+
+/* =====================================
+   📣 AVISOS / NOTIFICAÇÕES
+   ===================================== */
+async function notificacoes(){
+ const{data}=await sb.from("notificacoes").select("*").order("id",{ascending:false});
+ const lista=data||[];
+ $("kAvisos").textContent=lista.filter(n=>n.ativa).length;
+ $("ultimosAvisos").innerHTML=lista.slice(0,5).map(n=>`<div class="item"><b>${esc(n.titulo)}</b><br><small>${esc(n.mensagem)} | ${esc(n.municipio||n.uf||"Todos")}</small></div>`).join("")||"<small>Nenhum aviso ainda</small>";
+ $("listaNotificacoes").innerHTML=lista.map(n=>`<div class="item"><b>${esc(n.titulo)}</b><br><small>${esc(n.mensagem)} | ${esc(n.municipio||n.uf||"Todos")} | ${n.ativa?"Ativa":"Desligada"}</small><br><button class="mini" onclick="editar('${n.id}')">Editar</button> <button class="mini" onclick="republicar('${n.id}')">Republicar</button> <button class="apagar" onclick="apagar('notificacoes','${n.id}')">Apagar aviso</button></div>`).join("");
+}
 async function addNotificacao(){const{error}=await sb.from("notificacoes").insert({titulo:$("n_titulo").value,mensagem:$("n_msg").value,uf:$("n_uf").value.toUpperCase()||null,municipio:$("n_municipio").value||null,link:$("n_link").value||null,texto_botao:$("n_botao").value||null,fixada:$("n_fixada").checked,vibrar:$("n_vibrar").checked,importante:$("n_importante").checked,ativa:true});alert(error?error.message:"Aviso publicado no app");notificacoes()}
 async function editar(id){
  const{data,error}=await sb.from("notificacoes").select("*").eq("id",id).single();if(error){alert(error.message);return}
@@ -180,8 +402,12 @@ async function editar(id){
  alert(e2?e2.message:"Aviso editado!");notificacoes();
 }
 async function republicar(id){const{data,error}=await sb.from("notificacoes").select("*").eq("id",id).single();if(error){alert(error.message);return}delete data.id;delete data.criado_em;delete data.created_at;data.ativa=true;const{error:e2}=await sb.from("notificacoes").insert(data);alert(e2?e2.message:"Aviso republicado!");notificacoes()}
-async function congelar(id,statusAtual){const novo=statusAtual==="congelado"?"recebido":"congelado";const{error}=await sb.from("apoiadores").update({status:novo}).eq("id",id);alert(error?error.message:(novo==="congelado"?"❄️ Conta congelada":"🔥 Conta descongelada, ativa de novo"));apoiadores()}
- async function apagar(tabela,id){if(!confirm("Tem certeza?"))return;const{error}=await sb.from(tabela).delete().eq("id",id);alert(error?error.message:"Apagado");carregarTudo()}
+
+/* =====================================
+   🗑️ BOTÃO APAGAR (GERAL)
+   ===================================== */
+async function apagar(tabela,id){if(!confirm("Tem certeza?"))return;const{error}=await sb.from(tabela).delete().eq("id",id);alert(error?error.message:"Apagado");carregarTudo()}
+
 mostrar();
 </script>
 </body>
