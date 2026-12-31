@@ -420,6 +420,13 @@ async function republicar(id){const{data,error}=await sb.from("notificacoes").se
    📷 BOTÕES GERAR E BAIXAR QR CODE
    ===================================== */
 /* ===== ⬇️ BAIXAR QR NO CELULAR OU PC ===== */
+/* =====================================
+   GERAR QR CODE
+   ===================================== */
+function gerarQR(){
+ const link=$("qr_link").value.trim()||location.origin;
+ new QRious({element:$("qr_canvas"),value:link,size:320,padding:16});
+}     
 function baixarQR(){
  gerarQR();
  const a=document.createElement("a");
@@ -444,7 +451,18 @@ async function compartilharQR(){
    🗑️ BOTÃO APAGAR (GERAL)
    ===================================== */
 async function apagar(tabela,id){if(!confirm("Tem certeza?"))return;const{error}=await sb.from(tabela).delete().eq("id",id);alert(error?error.message:"Apagado");carregarTudo()}
-
+/* =====================================
+   TEXTO LIMPO, SEM DESENHO NO APP
+   ===================================== */
+function tirarDesenhos(){
+ const andar=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+ let no;
+ while(no=andar.nextNode()){
+  no.nodeValue=no.nodeValue.replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{1F1E6}-\u{1F1FF}]/gu,"").replace(/^\s+/,"");
+ }
+}
+setInterval(tirarDesenhos,1500);
+tirarDesenhos();
 mostrar();
 </script>
 </body>
