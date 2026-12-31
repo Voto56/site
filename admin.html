@@ -6,6 +6,9 @@
 <title>Painel VOTO56</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
+<!-- ===== 📷 BIBLIOTECA PRONTA DE QR CODE (GRÁTIS) ===== -->
+<script src="https://cdn.jsdelivr.net/npm/qrious@4.0.2/dist/qrious.min.js"></script>
+
 <!-- =====================================
      🎨 ESTILO / VISUAL DO PAINEL
      ===================================== -->
@@ -186,6 +189,15 @@ button.zap{background:#25d366;color:#fff;width:auto;padding:8px 14px;border:0;bo
 <button class="acao" onclick="gerarLinkColetor()">Gerar link</button>
 <input id="col_link" readonly placeholder="O link aparece aqui">
 <button class="acao" onclick="copiarLinkColetor()">📋 Copiar link</button></div>
+<!-- =====================================
+     📷 GERADOR DE QR CODE
+     ===================================== -->
+<div class="card"><h2>📷 Gerar QR Code</h2>
+<small>Cola o link, gera o QR e baixa a imagem. Vazio = link do app.</small>
+<input id="qr_link" placeholder="Link do QR, ex: link do coletor">
+<button class="acao" onclick="gerarQR()">Gerar QR Code</button>
+<div style="text-align:center;padding:14px"><canvas id="qr_canvas"></canvas></div>
+<button class="acao" onclick="baixarQR()">⬇️ Baixar imagem do QR</button></div>
 <div class="card"><h2>🏆 Coletas por coletor</h2><div id="listaColetas"></div></div>
 </section>
 
@@ -403,7 +415,19 @@ async function editar(id){
  alert(e2?e2.message:"Aviso editado!");notificacoes();
 }
 async function republicar(id){const{data,error}=await sb.from("notificacoes").select("*").eq("id",id).single();if(error){alert(error.message);return}delete data.id;delete data.criado_em;delete data.created_at;data.ativa=true;const{error:e2}=await sb.from("notificacoes").insert(data);alert(e2?e2.message:"Aviso republicado!");notificacoes()}
-
+/* =====================================
+   📷 BOTÕES GERAR E BAIXAR QR CODE
+   ===================================== */
+function gerarQR(){
+ const link=$("qr_link").value.trim()||location.origin;
+ new QRious({element:$("qr_canvas"),value:link,size:320,padding:16});
+ alert("📷 QR Code gerado pra: "+link);
+}
+function baixarQR(){
+ const a=document.createElement("a");
+ a.href=$("qr_canvas").toDataURL("image/png");
+ a.download="voto56-qrcode.png";a.click();
+}
 /* =====================================
    🗑️ BOTÃO APAGAR (GERAL)
    ===================================== */
