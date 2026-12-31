@@ -8,6 +8,12 @@
 
 <!-- ===== 📷 BIBLIOTECA PRONTA DE QR CODE (GRÁTIS) ===== -->
 <script src="https://cdn.jsdelivr.net/npm/qrious@4.0.2/dist/qrious.min.js"></script>
+     <!-- ===== IMAGENS ILUSTRADAS DOS BOTOES ===== -->
+<style>
+.lateral button img{width:30px;height:30px;vertical-align:-9px;margin-right:10px}
+@media(max-width:799px){.lateral button img{display:block;margin:0 auto 5px;width:38px;height:38px}}
+</style>
+     
 
 <!-- =====================================
      🎨 ESTILO / VISUAL DO PAINEL
@@ -68,18 +74,18 @@ button.zap{background:#25d366;color:#fff;width:auto;padding:8px 14px;border:0;bo
 <aside class="lateral" id="menu" style="display:none">
 <h1>🛡️ Painel</h1><small>ADMINISTRATIVO VOTO56</small>
 <div class="adminbox"><b>AM &nbsp;Admin Master</b><br><small style="margin:0">Administrador Geral</small></div>
-<button class="ativo" onclick="aba('inicio',this)">🏠 Início</button>
-<button onclick="aba('crm',this);renderCRM()">📊 CRM</button>
-<button onclick="aba('pessoas',this)">👥 Cadastros</button>
-<button onclick="aba('estrutura',this);renderEstrutura()">🏛️ Estrutura</button>
-<button onclick="aba('avisos',this)">📣 Avisos</button>
-<button onclick="aba('midia',this)">🎬 Mídia</button>
-<button onclick="aba('coletas',this);atualizarColetas()">🧺 Coletas</button>
-<button onclick="aba('campanhas',this)">📢 Campanhas</button>
-<button onclick="aba('fundadores',this);renderFundadores()">🔒 Fundadores 139</button>
-<button onclick="aba('add',this)">➕ Novo Cadastro</button>
-<button onclick="aba('locais',this)">🗺️ Estados e Municípios</button>
-<button class="sair" onclick="sair()">🚪 Sair</button>
+<button class="ativo" onclick="aba('inicio',this)"><img src="https://api.iconify.design/flat-color-icons:home.svg">Inicio</button>
+<button onclick="aba('crm',this);renderCRM()"><img src="https://api.iconify.design/flat-color-icons:combo-chart.svg">CRM</button>
+<button onclick="aba('pessoas',this)"><img src="https://api.iconify.design/flat-color-icons:contacts.svg">Cadastros</button>
+<button onclick="aba('estrutura',this);renderEstrutura()"><img src="https://api.iconify.design/flat-color-icons:department.svg">Estrutura</button>
+<button onclick="aba('avisos',this)"><img src="https://api.iconify.design/flat-color-icons:advertising.svg">Avisos</button>
+<button onclick="aba('midia',this)"><img src="https://api.iconify.design/flat-color-icons:video-file.svg">Midia</button>
+<button onclick="aba('coletas',this);atualizarColetas()"><img src="https://api.iconify.design/flat-color-icons:donate.svg">Coletas</button>
+<button onclick="aba('campanhas',this)"><img src="https://api.iconify.design/flat-color-icons:flag.svg">Campanhas</button>
+<button onclick="aba('fundadores',this);renderFundadores()"><img src="https://api.iconify.design/flat-color-icons:lock.svg">Fundadores 139</button>
+<button onclick="aba('add',this)"><img src="https://api.iconify.design/flat-color-icons:add-user.svg">Novo Cadastro</button>
+<button onclick="aba('locais',this)"><img src="https://api.iconify.design/flat-color-icons:globe.svg">Estados e Municipios</button>
+<button class="sair" onclick="sair()"><img src="https://api.iconify.design/flat-color-icons:export.svg">Sair</button>
 </aside>
 
 <main>
